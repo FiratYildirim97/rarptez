@@ -354,6 +354,19 @@ export function hasMissingPrimaryData(p: Patient): boolean {
   return getMissingDataReasons(p).length > 0;
 }
 
+export function getNextStudyIdPreview(patients: Patient[]): string {
+  let maxNum = 0;
+  for (const p of patients) {
+    if (!p.study_id) continue;
+    const match = /^RARP-(\d+)$/i.exec(String(p.study_id).trim());
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNum) maxNum = num;
+    }
+  }
+  return `RARP-${String(maxNum + 1).padStart(3, '0')}`;
+}
+
 /**
  * Formdan kaydederken mevcut DB şemasıyla uyumlu temiz payload oluşturur.
  */
@@ -363,6 +376,7 @@ export function preparePatientForSave(formData: Patient): Patient {
 
   return {
     ...formData,
+    study_id: formData.study_id && formData.study_id.trim() ? formData.study_id.trim() : null,
     group_name: tech,
     technique: tech,
     op_date_formatted: opDate,

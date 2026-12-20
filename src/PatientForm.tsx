@@ -47,6 +47,7 @@ import {
 
 interface PatientFormProps {
   initialData?: Patient | null;
+  nextStudyId?: string;
   onSave: (patient: Patient) => void | Promise<void>;
   onCancel: () => void;
 }
@@ -110,7 +111,7 @@ function hydratePatient(raw?: Patient | null): Patient {
   return merged;
 }
 
-export default function PatientForm({ initialData, onSave, onCancel }: PatientFormProps) {
+export default function PatientForm({ initialData, nextStudyId, onSave, onCancel }: PatientFormProps) {
   const [formData, setFormData] = useState<Patient>(() => hydratePatient(initialData));
   const [activeTab, setActiveTab] = useState<FormTab>('study');
   const [isSaving, setIsSaving] = useState(false);
@@ -382,9 +383,9 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
           <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
             <ClipboardList className="text-blue-600" size={24} />
             {formData.id ? 'Hasta Kaydını Düzenle' : 'Yeni Hasta Kaydı'}
-            {formData.study_id && (
+            {(formData.study_id || (!formData.id && nextStudyId)) && (
               <span className="ml-1 px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-300 text-xs font-mono text-slate-700">
-                {formData.study_id}
+                {formData.study_id || `Otomatik: ${nextStudyId}`}
               </span>
             )}
           </h2>
@@ -463,11 +464,16 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                 <label className={labelCls}>Study ID</label>
                 <input
                   type="text"
-                  placeholder="Örn: RARP-001"
+                  placeholder={!formData.id && nextStudyId ? `Otomatik: ${nextStudyId}` : 'Örn: RARP-001'}
                   value={formData.study_id || ''}
                   onChange={e => handleChange('study_id', e.target.value)}
                   className={inputCls}
                 />
+                {!formData.id && (
+                  <p className="text-[10px] text-slate-500 font-semibold mt-1">
+                    Boş bırakırsanız kaydederken sıradaki numara{nextStudyId ? ` (${nextStudyId})` : ''} otomatik atanır.
+                  </p>
+                )}
               </div>
 
               <div>

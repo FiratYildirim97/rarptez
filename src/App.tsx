@@ -7,6 +7,7 @@ import ThesisStats from "./ThesisStats";
 import UpcomingOperations from "./UpcomingOperations";
 import { Patient, getInitialPatient } from "./types";
 import { exportToCSV, exportToExcel } from "./ExportUtils";
+import { getNextStudyIdPreview } from "./protocolUtils";
 import { supabase } from "./supabaseClient";
 import * as XLSX from "xlsx";
 import { 
@@ -89,6 +90,7 @@ export default function App() {
         .from('patients')
         .insert([{
           ...patient,
+          study_id: patient.study_id && patient.study_id.trim() ? patient.study_id.trim() : null,
           group_name: patient.technique || patient.group_name || 'HOOD',
           technique: patient.technique || patient.group_name || 'HOOD'
         }])
@@ -452,6 +454,7 @@ export default function App() {
               >
                 <PatientForm 
                   initialData={editingPatient || getInitialPatient()} 
+                  nextStudyId={getNextStudyIdPreview(patients)}
                   onSave={handleSavePatient}
                   onCancel={() => setView("list")}
                 />
