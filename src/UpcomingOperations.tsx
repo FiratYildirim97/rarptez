@@ -24,7 +24,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
     notes: ''
   });
 
-  const SYNC_START_DATE = '2026-05-01';
+  const SYNC_START_DATE = '2026-01-01';
 
   const normalizeName = (val?: string | null) =>
     String(val || '')
@@ -135,7 +135,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
         else if (name) patientNamesNoDate.add(name);
       });
 
-      // 3) Mayıs 2026 ve sonrası robotik (MSK hariç) vakaları çek
+      // 3) 01.01.2026 ve sonrası robotik (MSK hariç) vakaları çek
       const { cases: secCases, rawError } = await fetchFromSecondarySupabase(SYNC_START_DATE);
 
       if (secCases && secCases.length > 0) {
@@ -198,7 +198,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
           }
         }
 
-        const parts = [`✅ ${addedCount} yeni vaka eklendi (Mayıs 2026+)`];
+        const parts = [`✅ ${addedCount} yeni vaka eklendi (01.01.2026+)`];
         if (updatedAgeCount > 0) parts.push(`${updatedAgeCount} mevcut kaydın yaşı güncellendi`);
         if (skippedInPatients > 0) parts.push(`${skippedInPatients} hasta listenizde olduğu için atlandı`);
         if (skippedInUpcoming > 0) parts.push(`${skippedInUpcoming} zaten bu listede olduğu için atlandı`);
@@ -207,7 +207,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
       } else if (rawError) {
         setSyncStatusMsg(`⚠️ Bağlantı hatası: ${rawError}`);
       } else {
-        setSyncStatusMsg(`ℹ️ Mayıs 2026 ve sonrasına ait yeni robotik vaka bulunamadı.`);
+        setSyncStatusMsg(`ℹ️ 01.01.2026 ve sonrasına ait yeni robotik vaka bulunamadı.`);
       }
     } catch (err: any) {
       console.error("Sync error:", err);
