@@ -125,6 +125,7 @@ export interface UpcomingOperation {
   patient_name: string;
   protocol?: string | null;
   phone?: string | null;
+  age?: number | null;
   op_date: string;
   surgeon?: string | null;
   notes?: string | null;

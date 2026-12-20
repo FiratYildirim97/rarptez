@@ -66,6 +66,22 @@ function extractPhone(d: any): string | null {
   return null;
 }
 
+function extractAge(d: any): number | null {
+  if (!d || typeof d !== 'object') return null;
+  const keys = ['age', 'yas', 'yaş'];
+  for (const k of keys) {
+    const raw = d[k];
+    if (raw === undefined || raw === null) continue;
+    const match = String(raw).match(/\d+/);
+    if (!match) continue;
+    const num = Number(match[0]);
+    if (Number.isInteger(num) && num >= 1 && num <= 120) {
+      return num;
+    }
+  }
+  return null;
+}
+
 // Strictly extract actual operation date from 'date' column first
 function extractOpDate(d: any): string {
   if (!d || typeof d !== 'object') return new Date().toISOString().split('T')[0];
@@ -220,6 +236,7 @@ export async function fetchFromSecondarySupabase(minOpDate?: string | null): Pro
         patient_name: patientName || item.hasta || item.name || `Hasta (${item.protokol || idx})`,
         protocol: extractProtocol(item),
         phone: extractPhone(item),
+        age: extractAge(item),
         op_date: opDate,
         surgeon,
         notes: extractNotes(item),

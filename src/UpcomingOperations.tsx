@@ -18,6 +18,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
     patient_name: '',
     protocol: '',
     phone: '',
+    age: null,
     op_date: new Date().toISOString().split('T')[0],
     surgeon: 'FK',
     notes: ''
@@ -41,6 +42,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
           patient_name: item.patient_name,
           protocol: item.protocol,
           phone: item.phone,
+          age: item.age ?? null,
           op_date: item.op_date,
           surgeon: item.surgeon || 'FK',
           notes: item.notes,
@@ -76,33 +78,44 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
     setIsSyncing(true);
     setSyncStatusMsg(null);
     try {
-      // Load existing upcoming_operations to check for duplicates
+      // Load existing upcoming_operations to check for duplicates (and backfill missing age)
       const { data: existing } = await supabase
         .from('upcoming_operations')
-        .select('protocol, patient_name, op_date');
+        .select('id, protocol, patient_name, op_date, age');
 
-      const existingKeys = new Set(
-        (existing || []).map((e: any) =>
-          `${(e.protocol || '').trim()}_${(e.patient_name || '').trim()}_${(e.op_date || '').trim()}`
-        )
-      );
+      const existingMap = new Map<string, { id: string; age: number | null }>();
+      (existing || []).forEach((e: any) => {
+        const k = `${(e.protocol || '').trim()}_${(e.patient_name || '').trim()}_${(e.op_date || '').trim()}`;
+        existingMap.set(k, { id: e.id, age: e.age ?? null });
+      });
 
       const { cases: secCases, rawError } = await fetchFromSecondarySupabase(todayStr);
 
       if (secCases && secCases.length > 0) {
         let addedCount = 0;
+        let updatedAgeCount = 0;
         let skippedCount = 0;
 
         for (const secCase of secCases) {
           const key = `${(secCase.protocol || '').trim()}_${(secCase.patient_name || '').trim()}_${(secCase.op_date || '').trim()}`;
-          if (existingKeys.has(key)) {
-            skippedCount++;
-            continue; // Already in list, skip!
+          const prev = existingMap.get(key);
+          if (prev) {
+            if (prev.age === null && secCase.age !== null && secCase.age !== undefined) {
+              const { error: upErr } = await supabase
+                .from('upcoming_operations')
+                .update({ age: secCase.age })
+                .eq('id', prev.id);
+              if (!upErr) updatedAgeCount++;
+            } else {
+              skippedCount++;
+            }
+            continue;
           }
           const { error } = await supabase.from('upcoming_operations').insert([{
             patient_name: secCase.patient_name,
             protocol: secCase.protocol,
             phone: secCase.phone,
+            age: secCase.age ?? null,
             op_date: secCase.op_date,
             surgeon: secCase.surgeon || 'FK',
             notes: secCase.notes,
@@ -112,7 +125,10 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
           if (!error) addedCount++;
         }
 
-        setSyncStatusMsg(`✅ ${addedCount} yeni vaka eklendi${skippedCount > 0 ? `, ${skippedCount} zaten listede olan atlandı` : ''}.`);
+        const parts = [`✅ ${addedCount} yeni vaka eklendi`];
+        if (updatedAgeCount > 0) parts.push(`${updatedAgeCount} mevcut kaydın yaşı güncellendi`);
+        if (skippedCount > 0) parts.push(`${skippedCount} zaten listede olan atlandı`);
+        setSyncStatusMsg(`${parts.join(', ')}.`);
         loadSupabaseUpcomingCases();
       } else if (rawError) {
         setSyncStatusMsg(`⚠️ Bağlantı hatası: ${rawError}`);
@@ -135,6 +151,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
       patient_name: newOp.patient_name,
       protocol: newOp.protocol || '',
       phone: newOp.phone || '',
+      age: newOp.age ?? null,
       op_date: newOp.op_date,
       surgeon: newOp.surgeon || 'FK',
       notes: newOp.notes || '',
@@ -150,6 +167,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
         patient_name: '',
         protocol: '',
         phone: '',
+        age: null,
         op_date: new Date().toISOString().split('T')[0],
         surgeon: 'FK',
         notes: ''
@@ -172,6 +190,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
       patient_name: op.patient_name,
       protocol: op.protocol,
       phone: op.phone,
+      age: op.age ?? null,
       surgeon: op.surgeon,
       op_date: op.op_date,
     };
@@ -254,6 +273,7 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
                   <h3 className="text-lg font-black text-slate-900">{op.patient_name}</h3>
                   <p className="text-xs font-bold text-slate-600 mt-0.5">
                     Protokol: <span className="font-mono text-slate-900 font-extrabold">{op.protocol || '-'}</span> | Tel: {op.phone || '-'}
+                    {op.age ? ` | Yaş: ${op.age}` : ''}
                   </p>
 
                   <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-bold space-y-1">
@@ -321,14 +341,27 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
                 />
               </div>
 
-              <div>
-                <label className="block text-slate-700 mb-1">Telefon</label>
-                <input
-                  type="text"
-                  value={newOp.phone || ''}
-                  onChange={e => setNewOp({ ...newOp, phone: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 mb-1">Telefon</label>
+                  <input
+                    type="text"
+                    value={newOp.phone || ''}
+                    onChange={e => setNewOp({ ...newOp, phone: e.target.value })}
+                    className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-700 mb-1">Yaş</label>
+                  <input
+                    type="number"
+                    min={18}
+                    max={120}
+                    value={newOp.age ?? ''}
+                    onChange={e => setNewOp({ ...newOp, age: e.target.value === '' ? null : Number(e.target.value) })}
+                    className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
