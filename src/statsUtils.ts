@@ -81,7 +81,6 @@ export function computeDescriptiveNumeric(patients: Patient[]): DescriptiveNumer
     { name: 'Tahmini Kan Kaybı', unit: 'mL', get: p => toNumericScore(p.blood_loss) },
     { name: 'Yatış Süresi', unit: 'gün', get: p => toNumericScore(p.hospital_stay_days) },
     { name: 'Kateter Süresi', unit: 'gün', get: p => toNumericScore(p.catheter_duration_days) },
-    { name: 'Kateter Çekimi Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_cath) },
     { name: '3. Ay Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_3m) },
     { name: '3. Ay ICIQ-SF', unit: 'puan', get: p => toNumericScore(p.iciq_3m) },
     { name: '3. Ay IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_3m) },

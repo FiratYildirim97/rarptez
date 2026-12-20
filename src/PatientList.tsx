@@ -416,14 +416,7 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
             </div>
 
             {/* Takip özeti */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-bold">
-              <div className="p-3 bg-cyan-50 border border-cyan-200 rounded-xl">
-                <span className="font-black text-cyan-900 block border-b border-cyan-200 pb-1 mb-1">Kateter</span>
-                <p>Ped: {selectedPatient.pad_cath ?? '-'}</p>
-                <p className="text-[10px] text-slate-600">
-                  Tam: {calcCompleteContinence(selectedPatient.pad_cath) === null ? '-' : calcCompleteContinence(selectedPatient.pad_cath) ? 'Evet' : 'Hayır'}
-                </p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs font-bold">
               {(['3m', '6m', '12m'] as const).map(per => {
                 const pad = selectedPatient[`pad_${per}`];
                 const iciq = selectedPatient[`iciq_${per}`];

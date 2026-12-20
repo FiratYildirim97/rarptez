@@ -208,7 +208,7 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
     { key: 'intraop', label: 'İntraop', icon: <Scissors size={15} /> },
     { key: 'postop', label: 'Postop', icon: <HeartPulse size={15} /> },
     { key: 'pathology', label: 'Patoloji (1. ay)', icon: <Microscope size={15} /> },
-    { key: 'followup', label: 'Takip (Kateter / 3 / 6 / 12. ay)', icon: <Calendar size={15} /> },
+    { key: 'followup', label: 'Takip (3 / 6 / 12. ay)', icon: <Calendar size={15} /> },
     { key: 'oncology', label: 'Onkolojik', icon: <ShieldAlert size={15} /> }
   ];
 
@@ -1239,40 +1239,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                   value={computedTimeToDry !== null ? `${computedTimeToDry} gün` : '-'}
                   className={readonlyCls}
                 />
-              </div>
-            </div>
-
-            {/* Kateter viziti: yalnızca tarih ve ped sayısı */}
-            <div className="p-5 bg-slate-50 rounded-2xl border-2 border-slate-200 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                <h3 className="text-sm font-black uppercase tracking-wider text-blue-800">Kateter Çekimi Viziti</h3>
-                {renderContinenceBadges(formData.pad_cath)}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelCls}>Vizit Tarihi</label>
-                  <input
-                    type="date"
-                    value={formData.visit_date_cath || ''}
-                    onChange={e => handleChange('visit_date_cath', e.target.value)}
-                    className={inputCls}
-                  />
-                  {renderIssue('visit_date_cath')}
-                </div>
-                <div>
-                  <label className={labelCls}>Günlük Ped Sayısı (0–10)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={1}
-                    placeholder="0–10"
-                    value={formData.pad_cath ?? ''}
-                    onChange={e => handleChange('pad_cath', parseIntOrNull(e.target.value))}
-                    className={inputCls}
-                  />
-                  {renderIssue('pad_cath')}
-                </div>
               </div>
             </div>
 

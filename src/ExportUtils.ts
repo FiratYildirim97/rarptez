@@ -141,12 +141,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
   { name: 'pn_stage', label: 'Patolojik N Evresi (pN)', unit: '-', codes: '0=pN0, 1=pN1, 9=pNx', value: p => codeMap(p.pn_stage, PN_CODE) },
   { name: 'ln_removed', label: 'Çıkarılan Lenf Nodu Sayısı', unit: 'adet', codes: 'Sayısal', value: p => n(p.lymph_nodes_removed) },
 
-  // Kateter viziti
-  { name: 'date_cath', label: 'Kateter Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_cath) },
-  { name: 'pad_cath', label: 'Kateter Çekimi Günlük Ped', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_cath) },
-  { name: 'cont0_cath', label: 'Kateter Çekimi Tam Kontinans (0 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcCompleteContinence(p.pad_cath)) },
-  { name: 'conts_cath', label: 'Kateter Çekimi Sosyal Kontinans (0–1 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcSocialContinence(p.pad_cath)) },
-
   // 3. ay viziti
   { name: 'date_3m', label: '3. Ay Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_3m) },
   { name: 'pad_3m', label: '3. Ay Günlük Ped (Birincil)', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_3m) },

@@ -134,7 +134,7 @@ export default function PatientReport({ patient, onClose }: PatientReportProps) 
 
         <div className="border border-slate-300 rounded-xl p-4 mb-8 bg-white">
           <h3 className="font-black text-blue-900 uppercase text-[11px] border-b border-slate-200 pb-2 mb-3">
-            3. Fonksiyonel Takip (Kateter / 3 / 6 / 12. Ay)
+            3. Fonksiyonel Takip (3 / 6 / 12. Ay)
           </h3>
           <table className="w-full text-center text-xs border-collapse">
             <thead>
@@ -159,20 +159,6 @@ export default function PatientReport({ patient, onClose }: PatientReportProps) 
                 <td className="py-2">{patient.ipss_preop ?? '-'}</td>
                 <td className="py-2">{patient.iief_preop ?? '-'}</td>
                 <td className="py-2">{patient.psa_preop ?? '-'}</td>
-              </tr>
-              <tr>
-                <td className="py-2 text-left px-2 font-black">Kateter Çekimi</td>
-                <td className="py-2 font-mono">{patient.visit_date_cath || '-'}</td>
-                <td className="py-2">{patient.pad_cath ?? '-'}</td>
-                <td className="py-2">
-                  {calcCompleteContinence(patient.pad_cath) === null
-                    ? '-'
-                    : `${calcCompleteContinence(patient.pad_cath) ? 'Evet' : 'Hayır'} / ${calcSocialContinence(patient.pad_cath) ? 'Evet' : 'Hayır'}`}
-                </td>
-                <td className="py-2">-</td>
-                <td className="py-2">-</td>
-                <td className="py-2">-</td>
-                <td className="py-2">-</td>
               </tr>
               {(['3m', '6m', '12m'] as const).map(per => {
                 const pad = patient[`pad_${per}`];

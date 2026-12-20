@@ -32,7 +32,7 @@ interface RemindersPanelProps {
   onPatientUpdated: () => void;
 }
 
-type PeriodKey = 'cath' | '1m' | '3m' | '6m' | '12m';
+type PeriodKey = '1m' | '3m' | '6m' | '12m';
 
 export interface ReminderItem {
   patient: Patient;
@@ -88,18 +88,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
 
       const daysPassed = getDaysSinceOp(p);
       if (daysPassed === null || daysPassed < 0) return;
-
-      // Kateter çekimi (7-21. gün) -> Tamamlandı ölçütü: pad_cath girilmiş olması
-      if (daysPassed >= 7 && daysPassed <= 21) {
-        const done = p.pad_cath !== null && p.pad_cath !== undefined;
-        items.push({
-          patient: p,
-          period: 'cath',
-          periodLabel: 'Kateter Çekimi',
-          daysPassed,
-          status: done ? 'DONE' : daysPassed > 14 ? 'OVERDUE' : 'DUE'
-        });
-      }
 
       // 1. Ay Patoloji (15-75. gün) -> Tamamlandı ölçütü: cerrahi sınır girilmiş olması
       if (daysPassed >= 15 && daysPassed <= 75) {
@@ -185,12 +173,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
         lymph_nodes_removed:
           p.lymph_nodes_removed !== null && p.lymph_nodes_removed !== undefined ? String(p.lymph_nodes_removed) : ''
       });
-    } else if (period === 'cath') {
-      setControlForm({
-        ...emptyForm,
-        visit_date: p.visit_date_cath || todayIso,
-        pad: p.pad_cath !== null && p.pad_cath !== undefined ? String(p.pad_cath) : ''
-      });
     } else {
       const pde5Val = p[`pde5_${period}` as keyof Patient];
       setControlForm({
@@ -231,14 +213,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
       if (controlForm.pathology_isup !== '') updates.pathology_isup = Number(controlForm.pathology_isup);
       if (controlForm.surgical_margin !== '') updates.surgical_margin = controlForm.surgical_margin;
       if (controlForm.lymph_nodes_removed !== '') updates.lymph_nodes_removed = Number(controlForm.lymph_nodes_removed);
-    } else if (period === 'cath') {
-      checkInt(controlForm.pad, 'Günlük ped sayısı', 0, 10);
-      if (opDateStr && controlForm.visit_date) {
-        const d = diffDaysBetween(opDateStr, controlForm.visit_date);
-        if (d !== null && d < 0) errors.push(`Vizit tarihi ameliyat tarihinden (${opDateStr}) önce olamaz.`);
-      }
-      if (controlForm.visit_date !== '') updates.visit_date_cath = controlForm.visit_date;
-      if (controlForm.pad !== '') updates.pad_cath = Number(controlForm.pad);
     } else {
       checkInt(controlForm.pad, 'Günlük ped sayısı', 0, 10);
       checkInt(controlForm.iciq, 'ICIQ-SF', 0, 21);
@@ -308,7 +282,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
         <div className="flex flex-wrap items-center gap-2">
           {[
             { key: 'ALL', label: `Tümü (${activeReminders.length})`, color: 'bg-slate-900' },
-            { key: 'cath', label: 'Kateter (7–21 g)', color: 'bg-cyan-600' },
             { key: '1m', label: '1. Ay Patoloji (15–75 g)', color: 'bg-purple-600', icon: <Microscope size={14} /> },
             { key: '3m', label: '3. Ay (80–140 g)', color: 'bg-blue-600' },
             { key: '6m', label: '6. Ay (160–230 g)', color: 'bg-blue-600' },
@@ -553,36 +526,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
                     onChange={e => setControlForm(f => ({ ...f, lymph_nodes_removed: e.target.value }))}
                     className="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl text-sm font-bold focus:border-blue-600 focus:outline-none"
                   />
-                </div>
-              </div>
-            ) : controlModal.reminder.period === 'cath' ? (
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Vizit Tarihi</label>
-                  <input
-                    type="date"
-                    value={controlForm.visit_date}
-                    onChange={e => setControlForm(f => ({ ...f, visit_date: e.target.value }))}
-                    className="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl text-sm font-bold focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Günlük Ped Sayısı (0–10) *</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={1}
-                    value={controlForm.pad}
-                    onChange={e => setControlForm(f => ({ ...f, pad: e.target.value }))}
-                    className="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl text-sm font-bold focus:border-blue-600 focus:outline-none"
-                  />
-                  {controlForm.pad !== '' && !isNaN(Number(controlForm.pad)) && (
-                    <p className="text-[11px] font-bold text-slate-600 mt-1.5">
-                      Tam kontinans: <strong>{calcCompleteContinence(Number(controlForm.pad)) ? 'Evet' : 'Hayır'}</strong> ·
-                      Sosyal kontinans: <strong>{calcSocialContinence(Number(controlForm.pad)) ? 'Evet' : 'Hayır'}</strong>
-                    </p>
-                  )}
                 </div>
               </div>
             ) : (

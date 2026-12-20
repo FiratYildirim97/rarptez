@@ -279,8 +279,6 @@ export function validatePatient(p: Patient): ValidationIssue[] {
   checkIntRange(issues, p.ipss_preop, 'ipss_preop', 'Preop IPSS', 0, 35);
   checkIntRange(issues, p.iief_preop, 'iief_preop', 'Preop IIEF-5', 5, 25);
 
-  checkIntRange(issues, p.pad_cath, 'pad_cath', 'Kateter viziti ped sayısı', 0, 10);
-
   checkIntRange(issues, p.pad_3m, 'pad_3m', '3. ay ped sayısı', 0, 10);
   checkIntRange(issues, p.iciq_3m, 'iciq_3m', '3. ay ICIQ-SF', 0, 21);
   checkIntRange(issues, p.ipss_3m, 'ipss_3m', '3. ay IPSS', 0, 35);
@@ -300,7 +298,6 @@ export function validatePatient(p: Patient): ValidationIssue[] {
   const opDateStr = getPatientOpDate(p);
   if (opDateStr) {
     const dateChecks: { field: keyof Patient; label: string }[] = [
-      { field: 'visit_date_cath', label: 'Kateter vizit tarihi' },
       { field: 'visit_date_3m', label: '3. ay vizit tarihi' },
       { field: 'visit_date_6m', label: '6. ay vizit tarihi' },
       { field: 'visit_date_12m', label: '12. ay vizit tarihi' },
