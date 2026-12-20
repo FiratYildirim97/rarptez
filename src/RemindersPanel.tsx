@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import {
   Patient,
   PT_STAGE_OPTIONS,
-  SURGICAL_MARGIN_OPTIONS,
-  VISIT_MODE_OPTIONS
+  SURGICAL_MARGIN_OPTIONS
 } from './types';
 import { getWhatsAppLink } from './utils';
 import {
@@ -51,7 +50,6 @@ interface ControlForm {
   lymph_nodes_removed: string;
   // cath / 3m / 6m / 12m
   visit_date: string;
-  visit_mode: string;
   pad: string;
   iciq: string;
   ipss: string;
@@ -66,7 +64,6 @@ const emptyForm: ControlForm = {
   surgical_margin: '',
   lymph_nodes_removed: '',
   visit_date: '',
-  visit_mode: '',
   pad: '',
   iciq: '',
   ipss: '',
@@ -199,7 +196,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
       setControlForm({
         ...emptyForm,
         visit_date: (p[`visit_date_${period}` as keyof Patient] as string) || todayIso,
-        visit_mode: (p[`visit_mode_${period}` as keyof Patient] as string) || '',
         pad: p[`pad_${period}` as keyof Patient] !== null && p[`pad_${period}` as keyof Patient] !== undefined ? String(p[`pad_${period}` as keyof Patient]) : '',
         iciq: p[`iciq_${period}` as keyof Patient] !== null && p[`iciq_${period}` as keyof Patient] !== undefined ? String(p[`iciq_${period}` as keyof Patient]) : '',
         ipss: p[`ipss_${period}` as keyof Patient] !== null && p[`ipss_${period}` as keyof Patient] !== undefined ? String(p[`ipss_${period}` as keyof Patient]) : '',
@@ -253,7 +249,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
         if (d !== null && d < 0) errors.push(`Vizit tarihi ameliyat tarihinden (${opDateStr}) önce olamaz.`);
       }
       if (controlForm.visit_date !== '') updates[`visit_date_${period}`] = controlForm.visit_date;
-      if (controlForm.visit_mode !== '') updates[`visit_mode_${period}`] = controlForm.visit_mode;
       if (controlForm.pad !== '') updates[`pad_${period}`] = Number(controlForm.pad);
       if (controlForm.iciq !== '') updates[`iciq_${period}`] = Number(controlForm.iciq);
       if (controlForm.ipss !== '') updates[`ipss_${period}`] = Number(controlForm.ipss);
@@ -600,21 +595,6 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
                     onChange={e => setControlForm(f => ({ ...f, visit_date: e.target.value }))}
                     className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-xs font-bold focus:border-blue-600 focus:outline-none"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Değerlendirme</label>
-                  <select
-                    value={controlForm.visit_mode}
-                    onChange={e => setControlForm(f => ({ ...f, visit_mode: e.target.value }))}
-                    className="w-full px-3 py-2 border-2 border-slate-300 rounded-xl text-xs font-bold focus:border-blue-600 focus:outline-none"
-                  >
-                    <option value="">Seçiniz...</option>
-                    {VISIT_MODE_OPTIONS.map(m => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700 mb-1">Ped (0–10) *</label>

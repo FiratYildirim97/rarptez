@@ -66,7 +66,6 @@ const CT_CODE: Record<string, number> = {
 const DAMICO_CODE: Record<string, number> = { 'Düşük': 1, Orta: 2, 'Yüksek': 3 };
 const PT_CODE: Record<string, number> = { pT2: 1, pT3a: 2, pT3b: 3, pT4: 4 };
 const PN_CODE: Record<string, number> = { pN0: 0, pN1: 1, pNx: 9 };
-const MODE_CODE: Record<string, number> = { Poliklinik: 1, Telefon: 2 };
 const ADJ_CODE: Record<string, number> = { Yok: 0, RT: 1, ADT: 2, 'RT+ADT': 3 };
 
 const hasPsmLoc = (p: Patient, loc: string): string | number => {
@@ -150,7 +149,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
 
   // 3. ay viziti
   { name: 'date_3m', label: '3. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_3m) },
-  { name: 'mode_3m', label: '3. ay degerlendirme sekli', unit: '-', codes: '1=Poliklinik, 2=Telefon', value: p => codeMap(p.visit_mode_3m, MODE_CODE) },
   { name: 'pad_3m', label: '3. ay gunluk ped (birincil)', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_3m) },
   { name: 'cont0_3m', label: '3. ay tam kontinans (birincil)', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_3m)) },
   { name: 'conts_3m', label: '3. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_3m)) },
@@ -162,7 +160,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
 
   // 6. ay viziti
   { name: 'date_6m', label: '6. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_6m) },
-  { name: 'mode_6m', label: '6. ay degerlendirme sekli', unit: '-', codes: '1=Poliklinik, 2=Telefon', value: p => codeMap(p.visit_mode_6m, MODE_CODE) },
   { name: 'pad_6m', label: '6. ay gunluk ped', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_6m) },
   { name: 'cont0_6m', label: '6. ay tam kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_6m)) },
   { name: 'conts_6m', label: '6. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_6m)) },
@@ -174,7 +171,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
 
   // 12. ay viziti
   { name: 'date_12m', label: '12. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_12m) },
-  { name: 'mode_12m', label: '12. ay degerlendirme sekli', unit: '-', codes: '1=Poliklinik, 2=Telefon', value: p => codeMap(p.visit_mode_12m, MODE_CODE) },
   { name: 'pad_12m', label: '12. ay gunluk ped', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_12m) },
   { name: 'cont0_12m', label: '12. ay tam kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_12m)) },
   { name: 'conts_12m', label: '12. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_12m)) },

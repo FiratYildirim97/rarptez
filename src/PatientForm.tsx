@@ -10,7 +10,6 @@ import {
   SURGICAL_MARGIN_OPTIONS,
   PSM_LOCATION_OPTIONS,
   PN_STAGE_OPTIONS,
-  VISIT_MODE_OPTIONS,
   ADJUVANT_OPTIONS,
   PSMLocation
 } from './types';
@@ -247,7 +246,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
 
   const renderVisitBlock = (period: '3m' | '6m' | '12m', title: string) => {
     const dateKey = `visit_date_${period}` as keyof Patient;
-    const modeKey = `visit_mode_${period}` as keyof Patient;
     const padKey = `pad_${period}` as keyof Patient;
     const iciqKey = `iciq_${period}` as keyof Patient;
     const ipssKey = `ipss_${period}` as keyof Patient;
@@ -284,22 +282,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
               className={inputCls}
             />
             {renderIssue(dateKey)}
-          </div>
-
-          <div>
-            <label className={labelCls}>Değerlendirme Şekli</label>
-            <select
-              value={(formData[modeKey] as string) || ''}
-              onChange={e => handleChange(modeKey, e.target.value as any)}
-              className={inputCls}
-            >
-              <option value="">Seçiniz...</option>
-              {VISIT_MODE_OPTIONS.map(m => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
           </div>
 
           <div>
