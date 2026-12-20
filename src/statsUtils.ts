@@ -1,6 +1,5 @@
 import { Patient } from './types';
 import {
-  calcBMI,
   calcCatheterDuration,
   calcCompleteContinence,
   calcSocialContinence,
@@ -74,7 +73,7 @@ export function computeDescriptiveNumeric(patients: Patient[]): DescriptiveNumer
 
   const specs: { name: string; unit: string; get: (p: Patient) => number | null }[] = [
     { name: 'Yaş', unit: 'yıl', get: p => toNumericScore(p.age) },
-    { name: 'BMI', unit: 'kg/m²', get: p => calcBMI(p.height_cm, p.weight_kg) ?? toNumericScore(p.bmi) },
+    { name: 'VKİ (BMI)', unit: 'kg/m²', get: p => toNumericScore(p.bmi) },
     { name: 'Preop PSA', unit: 'ng/mL', get: p => toNumericScore(p.psa_preop) },
     { name: 'Prostat Hacmi', unit: 'cc', get: p => toNumericScore(p.prostate_volume) },
     { name: 'Preop IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_preop) },

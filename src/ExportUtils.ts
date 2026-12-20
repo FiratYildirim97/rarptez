@@ -1,7 +1,6 @@
 import * as XLSX from 'xlsx';
 import { Patient } from './types';
 import {
-  calcBMI,
   calcCatheterDuration,
   calcCompleteContinence,
   calcSocialContinence,
@@ -114,9 +113,7 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
 
   // Preoperatif
   { name: 'age', label: 'Yas', unit: 'yil', codes: 'Sayisal', value: p => n(p.age) },
-  { name: 'height_cm', label: 'Boy', unit: 'cm', codes: 'Sayisal', value: p => n(p.height_cm) },
-  { name: 'weight_kg', label: 'Kilo', unit: 'kg', codes: 'Sayisal', value: p => n(p.weight_kg) },
-  { name: 'bmi', label: 'Vucut kitle indeksi', unit: 'kg/m2', codes: 'Sayisal (otomatik)', value: p => calcBMI(p.height_cm, p.weight_kg) ?? n(p.bmi) },
+  { name: 'bmi', label: 'Vucut kitle indeksi (VKI)', unit: 'kg/m2', codes: 'Sayisal', value: p => n(p.bmi) },
   { name: 'asa', label: 'ASA skoru', unit: '-', codes: '1=I, 2=II, 3=III, 4=IV', value: p => codeMap(p.asa_score, ASA_CODE) },
   { name: 'com_dm', label: 'Diyabet (DM)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_dm) },
   { name: 'com_ht', label: 'Hipertansiyon (HT)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_ht) },

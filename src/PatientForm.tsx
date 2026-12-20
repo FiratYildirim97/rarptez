@@ -18,7 +18,6 @@ import {
   PSMLocation
 } from './types';
 import {
-  calcBMI,
   calcCatheterDuration,
   calcCompleteContinence,
   calcSocialContinence,
@@ -148,7 +147,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
   };
 
   const opDateStr = getPatientOpDate(formData);
-  const computedBmi = calcBMI(formData.height_cm, formData.weight_kg);
   const computedCathDays = calcCatheterDuration(opDateStr, formData.catheter_removal_date);
   const computedTimeToDry = calcTimeToContinenceDays(opDateStr, formData.first_dry_date);
 
@@ -645,44 +643,17 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
               </div>
 
               <div>
-                <label className={labelCls}>Boy (cm)</label>
+                <label className={labelCls}>VKİ (kg/m²)</label>
                 <input
                   type="number"
                   step="0.1"
-                  min={100}
-                  max={250}
-                  value={formData.height_cm ?? ''}
-                  onChange={e => handleChange('height_cm', parseFloatOrNull(e.target.value))}
+                  min={10}
+                  max={80}
+                  placeholder="Örn: 27.5"
+                  value={formData.bmi ?? ''}
+                  onChange={e => handleChange('bmi', parseFloatOrNull(e.target.value))}
                   className={inputCls}
                 />
-              </div>
-
-              <div>
-                <label className={labelCls}>Kilo (kg)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min={30}
-                  max={250}
-                  value={formData.weight_kg ?? ''}
-                  onChange={e => handleChange('weight_kg', parseFloatOrNull(e.target.value))}
-                  className={inputCls}
-                />
-              </div>
-
-              <div>
-                <label className={labelCls}>BMI (Otomatik)</label>
-                <input
-                  type="text"
-                  readOnly
-                  value={computedBmi ?? formData.bmi ?? '-'}
-                  className={readonlyCls}
-                />
-                {computedBmi === null && formData.bmi !== null && formData.bmi !== undefined && (
-                  <p className="text-[10px] text-slate-500 font-semibold mt-1">
-                    Eski kayıt değeri gösteriliyor; boy/kilo girilince otomatik hesaplanır.
-                  </p>
-                )}
               </div>
 
               <div>

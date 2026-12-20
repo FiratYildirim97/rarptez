@@ -308,7 +308,6 @@ export function hasMissingPrimaryData(p: Patient): boolean {
 export function preparePatientForSave(formData: Patient): Patient {
   const tech = getTechnique(formData);
   const opDate = getPatientOpDate(formData) || formData.op_date_formatted || null;
-  const computedBmi = calcBMI(formData.height_cm, formData.weight_kg);
   const computedCathDays = calcCatheterDuration(opDate, formData.catheter_removal_date);
 
   return {
@@ -317,7 +316,9 @@ export function preparePatientForSave(formData: Patient): Patient {
     technique: tech,
     op_date_formatted: opDate,
     op_date: formData.op_date || opDate,
-    bmi: computedBmi !== null ? computedBmi : formData.bmi ?? null,
+    bmi: formData.bmi !== null && formData.bmi !== undefined && !isNaN(Number(formData.bmi))
+      ? Number(formData.bmi)
+      : null,
     catheter_duration_days: computedCathDays,
     pirads: formData.pirads !== null && formData.pirads !== '' && formData.pirads !== undefined
       ? String(formData.pirads)
