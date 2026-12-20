@@ -396,7 +396,6 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
               <div className="p-4 bg-slate-50 rounded-xl space-y-1.5 border border-slate-200">
                 <span className="font-black text-blue-900 block uppercase text-[11px]">İntraop & Postop</span>
                 <p><span className="text-slate-500">Konsol / Kan Kaybı:</span> {selectedPatient.console_time ?? '-'} dk / {selectedPatient.blood_loss ?? '-'} mL</p>
-                <p><span className="text-slate-500">Sinir Koruma:</span> {selectedPatient.nerve_sparing || '-'}</p>
                 <p><span className="text-slate-500">Kateter Süresi:</span> {selectedPatient.catheter_duration_days ?? '-'} gün</p>
                 <p><span className="text-slate-500">Clavien-Dindo:</span> {selectedPatient.clavien_dindo || '-'}</p>
                 <p><span className="text-slate-500">Yatış / Dren:</span> {selectedPatient.hospital_stay_days ?? '-'} / {selectedPatient.drain_duration_days ?? '-'} gün</p>

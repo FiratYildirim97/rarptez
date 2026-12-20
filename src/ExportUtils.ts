@@ -65,12 +65,6 @@ const CT_CODE: Record<string, number> = {
   cT3b: 6
 };
 const DAMICO_CODE: Record<string, number> = { 'Düşük': 1, Orta: 2, 'Yüksek': 3 };
-const NS_CODE: Record<string, number> = {
-  Yok: 0,
-  Bilateral: 1,
-  'Unilateral sağ': 2,
-  'Unilateral sol': 3
-};
 const CD_CODE: Record<string, number> = {
   Yok: 0,
   I: 1,
@@ -131,8 +125,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
   { name: 'console_min', label: 'Konsol suresi', unit: 'dk', codes: 'Sayisal', value: p => n(p.console_time) },
   { name: 'ebl_ml', label: 'Tahmini kan kaybi', unit: 'mL', codes: 'Sayisal', value: p => n(p.blood_loss) },
   { name: 'transfusion', label: 'Transfuzyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => p.transfusion === 1 ? 1 : p.transfusion === 0 ? 0 : '' },
-  { name: 'nerve_spar', label: 'Sinir koruma', unit: '-', codes: '0=Yok, 1=Bilateral, 2=Unilateral sag, 3=Unilateral sol', value: p => codeMap(p.nerve_sparing, NS_CODE) },
-  { name: 'bn_spar', label: 'Mesane boynu koruma', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.bladder_neck_sparing) },
   { name: 'lnd', label: 'Lenf nodu diseksiyonu', unit: '-', codes: '0=Hayir, 1=Evet', value: p => p.lnd === 1 ? 1 : p.lnd === 0 ? 0 : '' },
   { name: 'intraop_comp', label: 'Intraoperatif komplikasyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.intraop_complication) },
   { name: 'conversion', label: 'Aciga gecis', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.conversion_to_open) },

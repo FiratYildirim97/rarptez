@@ -123,7 +123,6 @@ export default function PatientReport({ patient, onClose }: PatientReportProps) 
             </h3>
             <div className="grid grid-cols-2 gap-y-1.5">
               <div><span className="text-slate-500">Konsol / Kan Kaybı:</span> {patient.console_time ?? '-'} dk / {patient.blood_loss ?? '-'} mL</div>
-              <div><span className="text-slate-500">Sinir Koruma:</span> {patient.nerve_sparing || '-'}</div>
               <div><span className="text-slate-500">Yatış / Kateter:</span> {patient.hospital_stay_days ?? '-'} / {patient.catheter_duration_days ?? '-'} g</div>
               <div><span className="text-slate-500">Clavien-Dindo:</span> {patient.clavien_dindo || '-'}</div>
               <div><span className="text-slate-500">pT Evresi:</span> <strong>{patient.pt_stage || '-'}</strong></div>

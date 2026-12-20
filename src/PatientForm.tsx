@@ -6,7 +6,6 @@ import {
   MRI_LESION_LOCATIONS,
   CLINICAL_T_STAGES,
   DAMICO_OPTIONS,
-  NERVE_SPARING_OPTIONS,
   CLAVIEN_DINDO_OPTIONS,
   PT_STAGE_OPTIONS,
   SURGICAL_MARGIN_OPTIONS,
@@ -866,30 +865,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                 value={formData.transfusion === 1 ? true : formData.transfusion === 0 ? false : null}
                 onChange={v => handleChange('transfusion', v ? 1 : 0)}
                 allowEmpty={false}
-              />
-            </div>
-
-            <div>
-              <label className={labelCls}>Sinir Koruma</label>
-              <select
-                value={formData.nerve_sparing || ''}
-                onChange={e => handleChange('nerve_sparing', e.target.value)}
-                className={inputCls}
-              >
-                <option value="">Seçiniz...</option>
-                {NERVE_SPARING_OPTIONS.map(n => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelCls}>Mesane Boynu Koruma</label>
-              <BoolSelect
-                value={formData.bladder_neck_sparing}
-                onChange={v => handleChange('bladder_neck_sparing', v)}
               />
             </div>
 
