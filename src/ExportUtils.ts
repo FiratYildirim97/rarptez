@@ -76,129 +76,146 @@ const hasPsmLoc = (p: Patient, loc: string): string | number => {
 };
 
 const IDENTITY_COLUMNS: CodebookEntry[] = [
-  { name: 'patient_name', label: 'Hasta adi soyadi (kimlikli)', unit: '-', codes: 'Metin', value: p => s(p.patient_name) },
-  { name: 'protocol', label: 'Hastane protokol no (kimlikli)', unit: '-', codes: 'Metin', value: p => s(p.protocol) },
-  { name: 'phone', label: 'Telefon no (kimlikli)', unit: '-', codes: 'Metin', value: p => s(p.phone) }
+  { name: 'patient_name', label: 'Hasta Adı Soyadı', unit: '-', codes: 'Metin (kimlikli)', value: p => s(p.patient_name) },
+  { name: 'protocol', label: 'Protokol No', unit: '-', codes: 'Metin (kimlikli)', value: p => s(p.protocol) },
+  { name: 'phone', label: 'Telefon No', unit: '-', codes: 'Metin (kimlikli)', value: p => s(p.phone) }
 ];
 
 const PROTOCOL_COLUMNS: CodebookEntry[] = [
   // Çalışma bilgileri
-  { name: 'study_id', label: 'Calisma hasta kodu', unit: '-', codes: 'Benzersiz kod', value: (p, i) => s(p.study_id) || `RARP-${String(i + 1).padStart(3, '0')}` },
-  { name: 'data_period', label: 'Veri toplama donemi', unit: '-', codes: '0=Retrospektif, 1=Prospektif', value: p => p.data_period === 'Prospektif' ? 1 : p.data_period === 'Retrospektif' ? 0 : '' },
-  { name: 'consent_date', label: 'Onam tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.consent_date) },
-  { name: 'technique', label: 'Cerrahi teknik', unit: '-', codes: '0=STANDART, 1=HOOD', value: p => getTechnique(p) === 'HOOD' ? 1 : 0 },
-  { name: 'surgeon', label: 'Cerrah', unit: '-', codes: 'Metin (varsayilan FK)', value: p => s(p.surgeon) || 'FK' },
-  { name: 'op_date', label: 'Ameliyat tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(getPatientOpDate(p)) },
-  { name: 'included', label: 'Calismaya dahil durumu', unit: '-', codes: '0=Hayir (Dislandi), 1=Evet (Dahil)', value: p => p.included === false ? 0 : 1 },
-  { name: 'excl_reason', label: 'Dislama nedeni', unit: '-', codes: '1=Neoadjuvan, 2=Pelvik RT, 3=Onceki prostat cer., 4=Salvage RP, 5=Preop inkont., 6=Norojenik mesane, 7=Aciga gecis, 8=3.ay veri yok, 9=Diger', value: p => codeMap(p.exclusion_reason, EXCLUSION_CODE) },
+  { name: 'study_id', label: 'Çalışma Kodu (Study ID)', unit: '-', codes: 'Benzersiz kod', value: (p, i) => s(p.study_id) || `RARP-${String(i + 1).padStart(3, '0')}` },
+  { name: 'data_period', label: 'Veri Dönemi', unit: '-', codes: '0=Retrospektif, 1=Prospektif', value: p => p.data_period === 'Prospektif' ? 1 : p.data_period === 'Retrospektif' ? 0 : '' },
+  { name: 'consent_date', label: 'Onam Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.consent_date) },
+  { name: 'technique', label: 'Cerrahi Teknik', unit: '-', codes: '0=STANDART, 1=HOOD', value: p => getTechnique(p) === 'HOOD' ? 1 : 0 },
+  { name: 'surgeon', label: 'Cerrah', unit: '-', codes: 'Metin (varsayılan FK)', value: p => s(p.surgeon) || 'FK' },
+  { name: 'op_date', label: 'Ameliyat Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(getPatientOpDate(p)) },
+  { name: 'included', label: 'Çalışmaya Dahil Mi?', unit: '-', codes: '0=Hayır (Dışlandı), 1=Evet (Dahil)', value: p => p.included === false ? 0 : 1 },
+  { name: 'excl_reason', label: 'Dışlama Nedeni', unit: '-', codes: '1=Neoadjuvan tedavi, 2=Pelvik RT, 3=Önceki prostat cer., 4=Salvage RP, 5=Preop inkontinans, 6=Nörojenik mesane, 7=Açığa geçiş, 8=3. ay verisi yok, 9=Diğer', value: p => codeMap(p.exclusion_reason, EXCLUSION_CODE) },
 
   // Preoperatif
-  { name: 'age', label: 'Yas', unit: 'yil', codes: 'Sayisal', value: p => n(p.age) },
-  { name: 'bmi', label: 'Vucut kitle indeksi (VKI)', unit: 'kg/m2', codes: 'Sayisal', value: p => n(p.bmi) },
-  { name: 'com_dm', label: 'Diyabet (DM)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_dm) },
-  { name: 'com_ht', label: 'Hipertansiyon (HT)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_ht) },
-  { name: 'com_kah', label: 'Koroner arter hastaligi (KAH)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_cad) },
-  { name: 'psa_preop', label: 'Preop PSA', unit: 'ng/mL', codes: 'Sayisal', value: p => n(p.psa_preop) },
-  { name: 'prost_vol', label: 'Prostat hacmi', unit: 'cc', codes: 'Sayisal', value: p => n(p.prostate_volume) },
-  { name: 'pirads', label: 'PI-RADS skoru', unit: 'puan', codes: '1-5', value: p => n(p.pirads) },
-  { name: 'mri_loc', label: 'MR lezyon lokalizasyonu', unit: '-', codes: '0=Lezyon yok, 1=Anterior, 2=Posterior, 3=Apeks, 4=Coklu', value: p => codeMap(p.mri_lesion_location, MRI_LOC_CODE) },
-  { name: 'ct_stage', label: 'Klinik T evresi', unit: '-', codes: '1=cT1c, 2=cT2a, 3=cT2b, 4=cT2c, 5=cT3a, 6=cT3b', value: p => codeMap(p.clinical_t_stage, CT_CODE) },
-  { name: 'bx_isup', label: 'Biyopsi ISUP grade', unit: '-', codes: '1-5', value: p => n(p.biopsy_isup) },
-  { name: 'damico', label: 'D Amico risk grubu', unit: '-', codes: '1=Dusuk, 2=Orta, 3=Yuksek', value: p => codeMap(normalizeDamico(p.damico), DAMICO_CODE) },
-  { name: 'cont_preop', label: 'Preop kontinans', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.preop_continence) },
-  { name: 'ipss_preop', label: 'Preop IPSS', unit: 'puan', codes: '0-35', value: p => n(p.ipss_preop) },
-  { name: 'iief_preop', label: 'Preop IIEF-5', unit: 'puan', codes: '5-25', value: p => n(p.iief_preop) },
+  { name: 'age', label: 'Yaş (yıl)', unit: 'yıl', codes: 'Sayısal', value: p => n(p.age) },
+  { name: 'bmi', label: 'VKİ (kg/m²)', unit: 'kg/m²', codes: 'Sayısal', value: p => n(p.bmi) },
+  { name: 'com_dm', label: 'Diyabet (DM)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.comorbidity_dm) },
+  { name: 'com_ht', label: 'Hipertansiyon (HT)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.comorbidity_ht) },
+  { name: 'com_kah', label: 'Koroner Arter Hastalığı (KAH)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.comorbidity_cad) },
+  { name: 'psa_preop', label: 'Preop PSA (ng/mL)', unit: 'ng/mL', codes: 'Sayısal', value: p => n(p.psa_preop) },
+  { name: 'prost_vol', label: 'Prostat Hacmi (cc)', unit: 'cc', codes: 'Sayısal', value: p => n(p.prostate_volume) },
+  { name: 'pirads', label: 'PI-RADS Skoru', unit: 'puan', codes: '1–5', value: p => n(p.pirads) },
+  { name: 'mri_loc', label: 'MR Lezyon Lokalizasyonu', unit: '-', codes: '0=Lezyon yok, 1=Anterior, 2=Posterior, 3=Apeks, 4=Çoklu', value: p => codeMap(p.mri_lesion_location, MRI_LOC_CODE) },
+  { name: 'ct_stage', label: 'Klinik T Evresi', unit: '-', codes: '1=cT1c, 2=cT2a, 3=cT2b, 4=cT2c, 5=cT3a, 6=cT3b', value: p => codeMap(p.clinical_t_stage, CT_CODE) },
+  { name: 'bx_isup', label: 'Biyopsi ISUP Grade', unit: '-', codes: '1–5', value: p => n(p.biopsy_isup) },
+  { name: 'damico', label: "D'Amico Risk Grubu", unit: '-', codes: '1=Düşük, 2=Orta, 3=Yüksek', value: p => codeMap(normalizeDamico(p.damico), DAMICO_CODE) },
+  { name: 'cont_preop', label: 'Preop Kontinans', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.preop_continence) },
+  { name: 'ipss_preop', label: 'Preop IPSS', unit: 'puan', codes: '0–35', value: p => n(p.ipss_preop) },
+  { name: 'iief_preop', label: 'Preop IIEF-5', unit: 'puan', codes: '5–25', value: p => n(p.iief_preop) },
 
   // İntraoperatif
-  { name: 'console_min', label: 'Konsol suresi', unit: 'dk', codes: 'Sayisal', value: p => n(p.console_time) },
-  { name: 'ebl_ml', label: 'Tahmini kan kaybi', unit: 'mL', codes: 'Sayisal', value: p => n(p.blood_loss) },
-  { name: 'transfusion', label: 'Transfuzyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => p.transfusion === 1 ? 1 : p.transfusion === 0 ? 0 : '' },
-  { name: 'lnd', label: 'Lenf nodu diseksiyonu', unit: '-', codes: '0=Hayir, 1=Evet', value: p => p.lnd === 1 ? 1 : p.lnd === 0 ? 0 : '' },
-  { name: 'intraop_comp', label: 'Intraoperatif komplikasyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.intraop_complication) },
-  { name: 'conversion', label: 'Aciga gecis', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.conversion_to_open) },
+  { name: 'console_min', label: 'Konsol Süresi (dk)', unit: 'dk', codes: 'Sayısal', value: p => n(p.console_time) },
+  { name: 'ebl_ml', label: 'Tahmini Kan Kaybı (mL)', unit: 'mL', codes: 'Sayısal', value: p => n(p.blood_loss) },
+  { name: 'transfusion', label: 'Transfüzyon', unit: '-', codes: '0=Hayır, 1=Evet', value: p => p.transfusion === 1 ? 1 : p.transfusion === 0 ? 0 : '' },
+  { name: 'lnd', label: 'Lenf Nodu Diseksiyonu (LND)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => p.lnd === 1 ? 1 : p.lnd === 0 ? 0 : '' },
+  { name: 'intraop_comp', label: 'İntraoperatif Komplikasyon', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.intraop_complication) },
+  { name: 'conversion', label: 'Açığa Geçiş', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.conversion_to_open) },
 
   // Postoperatif
-  { name: 'los_days', label: 'Yatis suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.hospital_stay_days) },
-  { name: 'cath_days', label: 'Kateter suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.catheter_duration_days) },
-  { name: 'drain_days', label: 'Dren suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.drain_duration_days) },
-  { name: 'anast_leak', label: 'Anastomoz kacagi', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.anastomotic_leak) },
-  { name: 'anast_stric', label: 'Anastomoz darligi', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.anastomotic_stricture) },
+  { name: 'los_days', label: 'Yatış Süresi (gün)', unit: 'gün', codes: 'Sayısal', value: p => n(p.hospital_stay_days) },
+  { name: 'cath_days', label: 'Kateter Süresi (gün)', unit: 'gün', codes: 'Sayısal', value: p => n(p.catheter_duration_days) },
+  { name: 'drain_days', label: 'Dren Süresi (gün)', unit: 'gün', codes: 'Sayısal', value: p => n(p.drain_duration_days) },
+  { name: 'anast_leak', label: 'Anastomoz Kaçağı', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.anastomotic_leak) },
+  { name: 'anast_stric', label: 'Anastomoz Darlığı', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.anastomotic_stricture) },
 
   // Patoloji
-  { name: 'pt_stage', label: 'Patolojik T evresi', unit: '-', codes: '1=pT2, 2=pT3a, 3=pT3b, 4=pT4', value: p => codeMap(p.pt_stage, PT_CODE) },
-  { name: 'path_isup', label: 'Patolojik ISUP grade', unit: '-', codes: '1-5', value: p => n(p.pathology_isup) },
-  { name: 'psm', label: 'Cerrahi sinir pozitifligi', unit: '-', codes: '0=Negatif, 1=Pozitif', value: p => {
+  { name: 'pt_stage', label: 'Patolojik T Evresi (pT)', unit: '-', codes: '1=pT2, 2=pT3a, 3=pT3b, 4=pT4', value: p => codeMap(p.pt_stage, PT_CODE) },
+  { name: 'path_isup', label: 'Patolojik ISUP Grade', unit: '-', codes: '1–5', value: p => n(p.pathology_isup) },
+  { name: 'psm', label: 'Cerrahi Sınır (PSM)', unit: '-', codes: '0=Negatif, 1=Pozitif', value: p => {
     const m = normalizeSurgicalMargin(p.surgical_margin);
     return m === 'Pozitif' ? 1 : m === 'Negatif' ? 0 : '';
   }},
-  { name: 'psm_apeks', label: 'PSM lokalizasyon: Apeks', unit: '-', codes: '0=Hayir, 1=Evet', value: p => hasPsmLoc(p, 'Apeks') },
-  { name: 'psm_anterior', label: 'PSM lokalizasyon: Anterior', unit: '-', codes: '0=Hayir, 1=Evet', value: p => hasPsmLoc(p, 'Anterior') },
-  { name: 'psm_posterior', label: 'PSM lokalizasyon: Posterior', unit: '-', codes: '0=Hayir, 1=Evet', value: p => hasPsmLoc(p, 'Posterior') },
-  { name: 'psm_lateral', label: 'PSM lokalizasyon: Lateral', unit: '-', codes: '0=Hayir, 1=Evet', value: p => hasPsmLoc(p, 'Lateral') },
-  { name: 'psm_baz', label: 'PSM lokalizasyon: Baz/Mesane boynu', unit: '-', codes: '0=Hayir, 1=Evet', value: p => hasPsmLoc(p, 'Baz/Mesane boynu') },
-  { name: 'epe', label: 'Ekstraprostatik yayilim (EPE)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.extraprostatic_extension) },
-  { name: 'svi', label: 'Seminal vezikul invazyonu (SVI)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.seminal_vesicle_invasion) },
-  { name: 'pn_stage', label: 'Patolojik N evresi', unit: '-', codes: '0=pN0, 1=pN1, 9=pNx', value: p => codeMap(p.pn_stage, PN_CODE) },
-  { name: 'ln_removed', label: 'Cikarilan lenf nodu sayisi', unit: 'adet', codes: 'Sayisal', value: p => n(p.lymph_nodes_removed) },
+  { name: 'psm_apeks', label: 'Pozitif Sınır: Apeks', unit: '-', codes: '0=Hayır, 1=Evet', value: p => hasPsmLoc(p, 'Apeks') },
+  { name: 'psm_anterior', label: 'Pozitif Sınır: Anterior', unit: '-', codes: '0=Hayır, 1=Evet', value: p => hasPsmLoc(p, 'Anterior') },
+  { name: 'psm_posterior', label: 'Pozitif Sınır: Posterior', unit: '-', codes: '0=Hayır, 1=Evet', value: p => hasPsmLoc(p, 'Posterior') },
+  { name: 'psm_lateral', label: 'Pozitif Sınır: Lateral', unit: '-', codes: '0=Hayır, 1=Evet', value: p => hasPsmLoc(p, 'Lateral') },
+  { name: 'psm_baz', label: 'Pozitif Sınır: Baz/Mesane Boynu', unit: '-', codes: '0=Hayır, 1=Evet', value: p => hasPsmLoc(p, 'Baz/Mesane boynu') },
+  { name: 'epe', label: 'Ekstraprostatik Yayılım (EPE)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.extraprostatic_extension) },
+  { name: 'svi', label: 'Seminal Vezikül İnvazyonu (SVI)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.seminal_vesicle_invasion) },
+  { name: 'pn_stage', label: 'Patolojik N Evresi (pN)', unit: '-', codes: '0=pN0, 1=pN1, 9=pNx', value: p => codeMap(p.pn_stage, PN_CODE) },
+  { name: 'ln_removed', label: 'Çıkarılan Lenf Nodu Sayısı', unit: 'adet', codes: 'Sayısal', value: p => n(p.lymph_nodes_removed) },
 
   // Kateter viziti
-  { name: 'date_cath', label: 'Kateter vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_cath) },
-  { name: 'pad_cath', label: 'Kateter cekimi gunluk ped', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_cath) },
-  { name: 'cont0_cath', label: 'Kateter cekimi tam kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_cath)) },
-  { name: 'conts_cath', label: 'Kateter cekimi sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_cath)) },
+  { name: 'date_cath', label: 'Kateter Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_cath) },
+  { name: 'pad_cath', label: 'Kateter Çekimi Günlük Ped', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_cath) },
+  { name: 'cont0_cath', label: 'Kateter Çekimi Tam Kontinans (0 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcCompleteContinence(p.pad_cath)) },
+  { name: 'conts_cath', label: 'Kateter Çekimi Sosyal Kontinans (0–1 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcSocialContinence(p.pad_cath)) },
 
   // 3. ay viziti
-  { name: 'date_3m', label: '3. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_3m) },
-  { name: 'pad_3m', label: '3. ay gunluk ped (birincil)', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_3m) },
-  { name: 'cont0_3m', label: '3. ay tam kontinans (birincil)', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_3m)) },
-  { name: 'conts_3m', label: '3. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_3m)) },
-  { name: 'iciq_3m', label: '3. ay ICIQ-SF skoru', unit: 'puan', codes: '0-21', value: p => n(p.iciq_3m) },
-  { name: 'ipss_3m', label: '3. ay IPSS skoru', unit: 'puan', codes: '0-35', value: p => n(p.ipss_3m) },
-  { name: 'iief_3m', label: '3. ay IIEF-5 skoru', unit: 'puan', codes: '5-25', value: p => n(p.iief_3m) },
-  { name: 'pde5_3m', label: '3. ay PDE5 inhibitoru', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.pde5_3m) },
-  { name: 'psa_3m', label: '3. ay PSA', unit: 'ng/mL', codes: 'Sayisal', value: p => n(p.psa_3m) },
+  { name: 'date_3m', label: '3. Ay Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_3m) },
+  { name: 'pad_3m', label: '3. Ay Günlük Ped (Birincil)', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_3m) },
+  { name: 'cont0_3m', label: '3. Ay Tam Kontinans (0 ped — Birincil)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcCompleteContinence(p.pad_3m)) },
+  { name: 'conts_3m', label: '3. Ay Sosyal Kontinans (0–1 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcSocialContinence(p.pad_3m)) },
+  { name: 'iciq_3m', label: '3. Ay ICIQ-SF', unit: 'puan', codes: '0–21', value: p => n(p.iciq_3m) },
+  { name: 'ipss_3m', label: '3. Ay IPSS', unit: 'puan', codes: '0–35', value: p => n(p.ipss_3m) },
+  { name: 'iief_3m', label: '3. Ay IIEF-5', unit: 'puan', codes: '5–25', value: p => n(p.iief_3m) },
+  { name: 'pde5_3m', label: '3. Ay PDE5 İnhibitörü', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.pde5_3m) },
+  { name: 'psa_3m', label: '3. Ay PSA (ng/mL)', unit: 'ng/mL', codes: 'Sayısal', value: p => n(p.psa_3m) },
 
   // 6. ay viziti
-  { name: 'date_6m', label: '6. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_6m) },
-  { name: 'pad_6m', label: '6. ay gunluk ped', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_6m) },
-  { name: 'cont0_6m', label: '6. ay tam kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_6m)) },
-  { name: 'conts_6m', label: '6. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_6m)) },
-  { name: 'iciq_6m', label: '6. ay ICIQ-SF skoru', unit: 'puan', codes: '0-21', value: p => n(p.iciq_6m) },
-  { name: 'ipss_6m', label: '6. ay IPSS skoru', unit: 'puan', codes: '0-35', value: p => n(p.ipss_6m) },
-  { name: 'iief_6m', label: '6. ay IIEF-5 skoru', unit: 'puan', codes: '5-25', value: p => n(p.iief_6m) },
-  { name: 'pde5_6m', label: '6. ay PDE5 inhibitoru', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.pde5_6m) },
-  { name: 'psa_6m', label: '6. ay PSA', unit: 'ng/mL', codes: 'Sayisal', value: p => n(p.psa_6m) },
+  { name: 'date_6m', label: '6. Ay Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_6m) },
+  { name: 'pad_6m', label: '6. Ay Günlük Ped', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_6m) },
+  { name: 'cont0_6m', label: '6. Ay Tam Kontinans (0 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcCompleteContinence(p.pad_6m)) },
+  { name: 'conts_6m', label: '6. Ay Sosyal Kontinans (0–1 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcSocialContinence(p.pad_6m)) },
+  { name: 'iciq_6m', label: '6. Ay ICIQ-SF', unit: 'puan', codes: '0–21', value: p => n(p.iciq_6m) },
+  { name: 'ipss_6m', label: '6. Ay IPSS', unit: 'puan', codes: '0–35', value: p => n(p.ipss_6m) },
+  { name: 'iief_6m', label: '6. Ay IIEF-5', unit: 'puan', codes: '5–25', value: p => n(p.iief_6m) },
+  { name: 'pde5_6m', label: '6. Ay PDE5 İnhibitörü', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.pde5_6m) },
+  { name: 'psa_6m', label: '6. Ay PSA (ng/mL)', unit: 'ng/mL', codes: 'Sayısal', value: p => n(p.psa_6m) },
 
   // 12. ay viziti
-  { name: 'date_12m', label: '12. ay vizit tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.visit_date_12m) },
-  { name: 'pad_12m', label: '12. ay gunluk ped', unit: 'ped/gun', codes: '0-10', value: p => n(p.pad_12m) },
-  { name: 'cont0_12m', label: '12. ay tam kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0 ped)', value: p => b(calcCompleteContinence(p.pad_12m)) },
-  { name: 'conts_12m', label: '12. ay sosyal kontinans', unit: '-', codes: '0=Hayir, 1=Evet (0-1 ped)', value: p => b(calcSocialContinence(p.pad_12m)) },
-  { name: 'iciq_12m', label: '12. ay ICIQ-SF skoru', unit: 'puan', codes: '0-21', value: p => n(p.iciq_12m) },
-  { name: 'ipss_12m', label: '12. ay IPSS skoru', unit: 'puan', codes: '0-35', value: p => n(p.ipss_12m) },
-  { name: 'iief_12m', label: '12. ay IIEF-5 skoru', unit: 'puan', codes: '5-25', value: p => n(p.iief_12m) },
-  { name: 'pde5_12m', label: '12. ay PDE5 inhibitoru', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.pde5_12m) },
-  { name: 'psa_12m', label: '12. ay PSA', unit: 'ng/mL', codes: 'Sayisal', value: p => n(p.psa_12m) },
+  { name: 'date_12m', label: '12. Ay Vizit Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.visit_date_12m) },
+  { name: 'pad_12m', label: '12. Ay Günlük Ped', unit: 'ped/gün', codes: '0–10', value: p => n(p.pad_12m) },
+  { name: 'cont0_12m', label: '12. Ay Tam Kontinans (0 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcCompleteContinence(p.pad_12m)) },
+  { name: 'conts_12m', label: '12. Ay Sosyal Kontinans (0–1 ped)', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(calcSocialContinence(p.pad_12m)) },
+  { name: 'iciq_12m', label: '12. Ay ICIQ-SF', unit: 'puan', codes: '0–21', value: p => n(p.iciq_12m) },
+  { name: 'ipss_12m', label: '12. Ay IPSS', unit: 'puan', codes: '0–35', value: p => n(p.ipss_12m) },
+  { name: 'iief_12m', label: '12. Ay IIEF-5', unit: 'puan', codes: '5–25', value: p => n(p.iief_12m) },
+  { name: 'pde5_12m', label: '12. Ay PDE5 İnhibitörü', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.pde5_12m) },
+  { name: 'psa_12m', label: '12. Ay PSA (ng/mL)', unit: 'ng/mL', codes: 'Sayısal', value: p => n(p.psa_12m) },
 
   // Kontinansa ulaşma süresi
-  { name: 'first_dry_date', label: 'Ilk kuru tarih (0 ped)', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.first_dry_date) },
-  { name: 'days_to_dry', label: 'Kontinansa ulasma suresi', unit: 'gun', codes: 'Sayisal (otomatik)', value: p => calcTimeToContinenceDays(getPatientOpDate(p), p.first_dry_date) ?? '' },
+  { name: 'first_dry_date', label: 'İlk Kuru Tarih (0 ped)', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.first_dry_date) },
+  { name: 'days_to_dry', label: 'Kontinansa Ulaşma Süresi (gün)', unit: 'gün', codes: 'Sayısal (otomatik)', value: p => calcTimeToContinenceDays(getPatientOpDate(p), p.first_dry_date) ?? '' },
 
   // Onkolojik takip
-  { name: 'adj_tx', label: 'Adjuvan/kurtarma tedavisi', unit: '-', codes: '0=Yok, 1=RT, 2=ADT, 3=RT+ADT', value: p => codeMap(normalizeAdjuvant(p.adjuvant_treatment), ADJ_CODE) },
-  { name: 'bcr', label: 'Biyokimyasal nuks (BCR)', unit: '-', codes: '0=Hayir, 1=Evet (PSA >0.2 dogrulanmis)', value: p => b(p.bcr) },
-  { name: 'bcr_date', label: 'BCR tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.bcr_date) },
-  { name: 'last_fu_date', label: 'Son takip tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.last_followup_date) }
+  { name: 'adj_tx', label: 'Adjuvan / Kurtarma Tedavisi', unit: '-', codes: '0=Yok, 1=RT, 2=ADT, 3=RT+ADT', value: p => codeMap(normalizeAdjuvant(p.adjuvant_treatment), ADJ_CODE) },
+  { name: 'bcr', label: 'Biyokimyasal Nüks (BCR)', unit: '-', codes: '0=Hayır, 1=Evet (PSA >0,2 doğrulanmış)', value: p => b(p.bcr) },
+  { name: 'bcr_date', label: 'BCR Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.bcr_date) },
+  { name: 'last_fu_date', label: 'Son Takip Tarihi', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.last_followup_date) }
 ];
 
 function getColumns(includeIdentity: boolean): CodebookEntry[] {
-  return includeIdentity ? [...PROTOCOL_COLUMNS.slice(0, 1), ...IDENTITY_COLUMNS, ...PROTOCOL_COLUMNS.slice(1)] : PROTOCOL_COLUMNS;
+  return includeIdentity
+    ? [...PROTOCOL_COLUMNS.slice(0, 1), ...IDENTITY_COLUMNS, ...PROTOCOL_COLUMNS.slice(1)]
+    : PROTOCOL_COLUMNS;
+}
+
+function autoColWidths(rows: (string | number)[][], minW = 12, maxW = 42) {
+  if (rows.length === 0) return [];
+  const colCount = rows[0].length;
+  const widths: { wch: number }[] = [];
+  for (let c = 0; c < colCount; c++) {
+    let best = minW;
+    for (let r = 0; r < rows.length; r++) {
+      const len = String(rows[r][c] ?? '').length + 2;
+      if (len > best) best = len;
+    }
+    widths.push({ wch: Math.min(best, maxW) });
+  }
+  return widths;
 }
 
 /**
- * SPSS'e uygun Excel (.xlsx) çıktısı:
- * - Sayfa 1 ("Veri"): tek satır başlık, her satır bir hasta, boş/birleştirilmiş hücre yok.
- * - Sayfa 2 ("KodKitabi"): değişken adı, açıklama, birim, kodlar.
+ * Excel (.xlsx) çıktısı:
+ * - Sayfa 1 ("Veri"): Anlaşılır Türkçe sütun başlıkları, her satır bir hasta, boş/birleştirilmiş hücre yok.
+ * - Sayfa 2 ("KodKitabi"): Türkçe başlık, kısa SPSS değişken adı, birim ve sayısal kod açıklamaları.
  * Varsayılan olarak kimliksizdir (yalnızca study_id).
  */
 export function exportToExcel(patients: Patient[], includeIdentity = false) {
@@ -206,22 +223,24 @@ export function exportToExcel(patients: Patient[], includeIdentity = false) {
   const wb = XLSX.utils.book_new();
 
   const dataRows: (string | number)[][] = [
-    cols.map(c => c.name),
+    cols.map(c => c.label),
     ...patients.map((p, idx) => cols.map(c => c.value(p, idx)))
   ];
   const wsData = XLSX.utils.aoa_to_sheet(dataRows);
+  wsData['!cols'] = autoColWidths(dataRows, 14, 38);
   XLSX.utils.book_append_sheet(wb, wsData, 'Veri');
 
   const codebookRows: string[][] = [
-    ['degisken_adi', 'aciklama', 'birim', 'kodlar'],
-    ...cols.map(c => [c.name, c.label, c.unit, c.codes])
+    ['Türkçe Başlık', 'SPSS Değişken Adı', 'Birim', 'Kodlar'],
+    ...cols.map(c => [c.label, c.name, c.unit, c.codes])
   ];
   const wsCodebook = XLSX.utils.aoa_to_sheet(codebookRows);
+  wsCodebook['!cols'] = autoColWidths(codebookRows, 16, 65);
   XLSX.utils.book_append_sheet(wb, wsCodebook, 'KodKitabi');
 
   const dateStr = new Date().toISOString().split('T')[0];
   const tag = includeIdentity ? 'KIMLIKLI' : 'KIMLIKSIZ';
-  XLSX.writeFile(wb, `RARP_SPSS_${tag}_${dateStr}.xlsx`);
+  XLSX.writeFile(wb, `RARP_EXCEL_${tag}_${dateStr}.xlsx`);
 }
 
 function escapeCsvCell(val: string | number): string {
@@ -233,7 +252,7 @@ function escapeCsvCell(val: string | number): string {
 }
 
 /**
- * SPSS'e uygun UTF-8 BOM CSV çıktısı.
+ * SPSS'e uygun UTF-8 BOM CSV çıktısı (kısa ASCII değişken adlarıyla).
  * Varsayılan olarak kimliksizdir (yalnızca study_id).
  */
 export function exportToCSV(patients: Patient[], includeIdentity = false) {
