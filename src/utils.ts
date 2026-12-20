@@ -1,43 +1,4 @@
-export function getInitialPatient() {
-  return {
-    group_name: "HOOD",
-    patient_name: "",
-    surgeon: "FK",
-    protocol: "",
-    phone: "",
-    age: null,
-    bmi: null,
-    comorbidity: "",
-    psa_preop: null,
-    prostate_volume: null,
-    pirads: "",
-    biopsy_isup: "",
-    damico: "",
-    iief_preop: null,
-    ipss_preop: null,
-    console_time: null,
-    blood_loss: null,
-    transfusion: 0,
-    lnd: 0,
-    pathology: "",
-    surgical_margin: "",
-    lymph_node_postop: "",
-    postop_psa: null,
-    adjuvant_treatment: "Yok",
-    ipss_1m: null,
-    iief_1m: null,
-    incontinence_1m: "",
-    ipss_3m: null,
-    iief_3m: null,
-    incontinence_3m: "",
-    ipss_6m: null,
-    iief_6m: null,
-    incontinence_6m: "",
-    ipss_12m: null,
-    iief_12m: null,
-    incontinence_12m: ""
-  };
-}
+export { getInitialPatient } from './types';
 
 export function formatPhoneNumber(phone: string | null | undefined): string | null {
   if (!phone) return null;
