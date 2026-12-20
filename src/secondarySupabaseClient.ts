@@ -189,6 +189,7 @@ export async function fetchFromSecondarySupabase(minOpDate?: string | null): Pro
     let matchedCount = 0;
     let skippedOldCount = 0;
     let skippedNotRobotCount = 0;
+    let skippedMskCount = 0;
 
     allData.forEach((item, idx) => {
       // 1. STRICT: Only cases containing 'robot'
@@ -204,6 +205,13 @@ export async function fetchFromSecondarySupabase(minOpDate?: string | null): Pro
         return;
       }
 
+      // 3. Exclude MSK surgeon cases
+      const surgeon = extractSurgeon(item);
+      if (surgeon.trim().toUpperCase() === 'MSK') {
+        skippedMskCount++;
+        return;
+      }
+
       matchedCount++;
       const patientName = extractPatientName(item);
 
@@ -213,7 +221,7 @@ export async function fetchFromSecondarySupabase(minOpDate?: string | null): Pro
         protocol: extractProtocol(item),
         phone: extractPhone(item),
         op_date: opDate,
-        surgeon: extractSurgeon(item),
+        surgeon,
         notes: extractNotes(item),
         source: 'SECONDARY_SUPABASE',
         status: 'SCHEDULED'
@@ -224,7 +232,7 @@ export async function fetchFromSecondarySupabase(minOpDate?: string | null): Pro
       cases, 
       totalFound: allData.length, 
       sampleItem: allData[0],
-      debugInfo: `Tüm Tablo Tarandı (${allData.length} vaka). Gelecek Robotik Ameliyat Sayısı: ${matchedCount} (${skippedOldCount} geçmiş vaka, ${skippedNotRobotCount} robotik olmayan elendi).`
+      debugInfo: `Tüm Tablo Tarandı (${allData.length} vaka). Gelecek Robotik Ameliyat Sayısı: ${matchedCount} (${skippedOldCount} geçmiş vaka, ${skippedNotRobotCount} robotik olmayan, ${skippedMskCount} MSK cerrah vakası elendi).`
     };
   } catch (err: any) {
     return { cases: [], rawError: err.message };
