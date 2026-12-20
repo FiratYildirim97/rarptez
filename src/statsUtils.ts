@@ -1,156 +1,169 @@
 import { Patient } from './types';
+import {
+  calcBMI,
+  calcCatheterDuration,
+  calcCompleteContinence,
+  calcSocialContinence,
+  getPatientOpDate,
+  getTechnique,
+  normalizeSurgicalMargin,
+  toNumericScore
+} from './protocolUtils';
 
-export interface StatComparison {
+export interface DescriptiveNumericRow {
   variableName: string;
   unit: string;
+  hoodN: number;
+  hoodMean: number | null;
+  hoodSD: number | null;
+  hoodMedian: number | null;
+  standartN: number;
+  standartMean: number | null;
+  standartSD: number | null;
+  standartMedian: number | null;
+}
+
+export interface DescriptiveCategoricalRow {
+  variableName: string;
   hoodCount: number;
-  hoodMean: number;
-  hoodSD: number;
+  hoodDenom: number;
+  hoodPct: number | null;
   standartCount: number;
-  standartMean: number;
-  standartSD: number;
-  pValue: number;
-  isSignificant: boolean;
+  standartDenom: number;
+  standartPct: number | null;
 }
 
-function mean(arr: number[]): number {
-  if (arr.length === 0) return 0;
-  return arr.reduce((a, b) => a + b, 0) / arr.length;
+function calcMean(arr: number[]): number | null {
+  if (arr.length === 0) return null;
+  return Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2));
 }
 
-function stdDev(arr: number[], m?: number): number {
-  if (arr.length <= 1) return 0;
-  const avg = m !== undefined ? m : mean(arr);
-  const squareDiffs = arr.map(v => Math.pow(v - avg, 2));
-  const avgSquareDiff = squareDiffs.reduce((a, b) => a + b, 0) / (arr.length - 1);
-  return Math.sqrt(avgSquareDiff);
+function calcSD(arr: number[]): number | null {
+  if (arr.length <= 1) return null;
+  const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const variance = arr.reduce((acc, v) => acc + Math.pow(v - m, 2), 0) / (arr.length - 1);
+  return Number(Math.sqrt(variance).toFixed(2));
 }
 
-// Student's t-test p-value approximation
-function calculateTTestPValue(sample1: number[], sample2: number[]): number {
-  if (sample1.length < 2 || sample2.length < 2) return 1.0;
-
-  const m1 = mean(sample1);
-  const m2 = mean(sample2);
-  const s1 = stdDev(sample1, m1);
-  const s2 = stdDev(sample2, m2);
-
-  const n1 = sample1.length;
-  const n2 = sample2.length;
-
-  const pooledSE = Math.sqrt((Math.pow(s1, 2) / n1) + (Math.pow(s2, 2) / n2));
-  if (pooledSE === 0) return 1.0;
-
-  const tStat = Math.abs(m1 - m2) / pooledSE;
-
-  // Degrees of freedom (Welch-Satterthwaite)
-  const dfNumer = Math.pow((Math.pow(s1, 2) / n1) + (Math.pow(s2, 2) / n2), 2);
-  const dfDenom = (Math.pow(Math.pow(s1, 2) / n1, 2) / (n1 - 1)) + (Math.pow(Math.pow(s2, 2) / n2, 2) / (n2 - 1));
-  const df = dfDenom > 0 ? dfNumer / dfDenom : (n1 + n2 - 2);
-
-  // Normal / Student-t approximation for p-value
-  const pApprox = 2 * (1 - normalCDF(tStat));
-  return Math.max(0.001, Math.min(1.0, Number(pApprox.toFixed(4))));
+function calcMedian(arr: number[]): number | null {
+  if (arr.length === 0) return null;
+  const sorted = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const val = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+  return Number(val.toFixed(2));
 }
 
-function normalCDF(x: number): number {
-  const t = 1 / (1 + 0.2316419 * Math.abs(x));
-  const d = 0.3989423 * Math.exp(-x * x / 2);
-  const probability = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return x >= 0 ? 1 - probability : probability;
+function summarizeNumeric(vals: number[]) {
+  return {
+    n: vals.length,
+    mean: calcMean(vals),
+    sd: calcSD(vals),
+    median: calcMedian(vals)
+  };
 }
 
-export function computeStatisticalComparisons(patients: Patient[]): StatComparison[] {
-  const hood = patients.filter(p => p.group_name === 'HOOD');
-  const std = patients.filter(p => p.group_name === 'STANDART');
+/**
+ * YALNIZCA TANIMLAYICI ÖZET:
+ * p değeri hesaplamaz; tez analizi SPSS/R gibi istatistik yazılımlarında yapılmalıdır.
+ * Yalnızca included !== false olan hastaları kapsar ve 0 değerlerini geçerli veri sayar.
+ */
+export function computeDescriptiveNumeric(patients: Patient[]): DescriptiveNumericRow[] {
+  const included = patients.filter(p => p.included !== false);
+  const hood = included.filter(p => getTechnique(p) === 'HOOD');
+  const std = included.filter(p => getTechnique(p) === 'STANDART');
 
-  const variables: { name: string; key: keyof Patient; unit: string }[] = [
-    { name: 'Yaş', key: 'age', unit: 'yıl' },
-    { name: 'Vücut Kitle İndeksi (BMI)', key: 'bmi', unit: 'kg/m²' },
-    { name: 'Preoperatif PSA', key: 'psa_preop', unit: 'ng/mL' },
-    { name: 'Prostat Volümü', key: 'prostate_volume', unit: 'cc' },
-    { name: 'Preop IPSS', key: 'ipss_preop', unit: 'puan' },
-    { name: 'Preop IEEF-5', key: 'iief_preop', unit: 'puan' },
-    { name: 'Konsol Süresi', key: 'console_time', unit: 'dk' },
-    { name: 'Kan Kaybı', key: 'blood_loss', unit: 'mL' },
-    { name: 'Postop 1. Ay IPSS', key: 'ipss_1m', unit: 'puan' },
-    { name: 'Postop 1. Ay IEEF-5', key: 'iief_1m', unit: 'puan' },
-    { name: 'Postop 3. Ay IPSS', key: 'ipss_3m', unit: 'puan' },
-    { name: 'Postop 3. Ay IEEF-5', key: 'iief_3m', unit: 'puan' },
-    { name: 'Postop 6. Ay IPSS', key: 'ipss_6m', unit: 'puan' },
-    { name: 'Postop 6. Ay IEEF-5', key: 'iief_6m', unit: 'puan' },
-    { name: 'Postop 12. Ay IPSS', key: 'ipss_12m', unit: 'puan' },
-    { name: 'Postop 12. Ay IEEF-5', key: 'iief_12m', unit: 'puan' },
+  const specs: { name: string; unit: string; get: (p: Patient) => number | null }[] = [
+    { name: 'Yaş', unit: 'yıl', get: p => toNumericScore(p.age) },
+    { name: 'BMI', unit: 'kg/m²', get: p => calcBMI(p.height_cm, p.weight_kg) ?? toNumericScore(p.bmi) },
+    { name: 'Preop PSA', unit: 'ng/mL', get: p => toNumericScore(p.psa_preop) },
+    { name: 'Prostat Hacmi', unit: 'cc', get: p => toNumericScore(p.prostate_volume) },
+    { name: 'Preop IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_preop) },
+    { name: 'Preop IIEF-5', unit: 'puan', get: p => toNumericScore(p.iief_preop) },
+    { name: 'Konsol Süresi', unit: 'dk', get: p => toNumericScore(p.console_time) },
+    { name: 'Tahmini Kan Kaybı', unit: 'mL', get: p => toNumericScore(p.blood_loss) },
+    { name: 'Yatış Süresi', unit: 'gün', get: p => toNumericScore(p.hospital_stay_days) },
+    { name: 'Kateter Süresi', unit: 'gün', get: p => calcCatheterDuration(getPatientOpDate(p), p.catheter_removal_date) ?? toNumericScore(p.catheter_duration_days) },
+    { name: 'Kateter Çekimi Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_cath) },
+    { name: '3. Ay Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_3m) },
+    { name: '3. Ay ICIQ-SF', unit: 'puan', get: p => toNumericScore(p.iciq_3m) },
+    { name: '3. Ay IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_3m) },
+    { name: '3. Ay IIEF-5', unit: 'puan', get: p => toNumericScore(p.iief_3m) },
+    { name: '6. Ay Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_6m) },
+    { name: '6. Ay ICIQ-SF', unit: 'puan', get: p => toNumericScore(p.iciq_6m) },
+    { name: '6. Ay IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_6m) },
+    { name: '6. Ay IIEF-5', unit: 'puan', get: p => toNumericScore(p.iief_6m) },
+    { name: '12. Ay Ped', unit: 'ped/gün', get: p => toNumericScore(p.pad_12m) },
+    { name: '12. Ay ICIQ-SF', unit: 'puan', get: p => toNumericScore(p.iciq_12m) },
+    { name: '12. Ay IPSS', unit: 'puan', get: p => toNumericScore(p.ipss_12m) },
+    { name: '12. Ay IIEF-5', unit: 'puan', get: p => toNumericScore(p.iief_12m) }
   ];
 
-  return variables.map(v => {
-    const hVals = hood.map(p => Number(p[v.key])).filter(n => !isNaN(n) && n !== null && n !== 0);
-    const sVals = std.map(p => Number(p[v.key])).filter(n => !isNaN(n) && n !== null && n !== 0);
-
-    const hMean = mean(hVals);
-    const hSD = stdDev(hVals, hMean);
-    const sMean = mean(sVals);
-    const sSD = stdDev(sVals, sMean);
-
-    const pVal = calculateTTestPValue(hVals, sVals);
-
+  return specs.map(spec => {
+    const hVals = hood.map(spec.get).filter((v): v is number => v !== null);
+    const sVals = std.map(spec.get).filter((v): v is number => v !== null);
+    const hs = summarizeNumeric(hVals);
+    const ss = summarizeNumeric(sVals);
     return {
-      variableName: v.name,
-      unit: v.unit,
-      hoodCount: hVals.length,
-      hoodMean: Number(hMean.toFixed(2)),
-      hoodSD: Number(hSD.toFixed(2)),
-      standartCount: sVals.length,
-      standartMean: Number(sMean.toFixed(2)),
-      standartSD: Number(sSD.toFixed(2)),
-      pValue: pVal,
-      isSignificant: pVal < 0.05
+      variableName: spec.name,
+      unit: spec.unit,
+      hoodN: hs.n,
+      hoodMean: hs.mean,
+      hoodSD: hs.sd,
+      hoodMedian: hs.median,
+      standartN: ss.n,
+      standartMean: ss.mean,
+      standartSD: ss.sd,
+      standartMedian: ss.median
     };
   });
 }
 
-// Export clean SPSS coded CSV dataset
-export function exportSPSSDatasetCSV(patients: Patient[]) {
-  const headers = [
-    'ID', 'GROUP_CODE', 'GROUP_NAME', 'PATIENT_NAME', 'PROTOCOL', 'AGE', 'BMI', 
-    'PSA_PREOP', 'PROSTATE_VOL', 'PREOP_IPSS', 'PREOP_IEEF5', 'CONSOLE_TIME', 
-    'BLOOD_LOSS', 'TRANSFUSION', 'LND', 'MARGIN_POSITIVE', 'IPSS_1M', 'IEEF_1M', 
-    'IPSS_3M', 'IEEF_3M', 'IPSS_6M', 'IEEF_6M', 'IPSS_12M', 'IEEF_12M'
+function summarizeBool(group: Patient[], getter: (p: Patient) => boolean | null) {
+  const valid = group.map(getter).filter((v): v is boolean => v !== null);
+  const count = valid.filter(Boolean).length;
+  const denom = valid.length;
+  const pct = denom > 0 ? Number(((count / denom) * 100).toFixed(1)) : null;
+  return { count, denom, pct };
+}
+
+export function computeDescriptiveCategorical(patients: Patient[]): DescriptiveCategoricalRow[] {
+  const included = patients.filter(p => p.included !== false);
+  const hood = included.filter(p => getTechnique(p) === 'HOOD');
+  const std = included.filter(p => getTechnique(p) === 'STANDART');
+
+  const specs: { name: string; get: (p: Patient) => boolean | null }[] = [
+    { name: 'Prospektif dönem', get: p => p.data_period ? p.data_period === 'Prospektif' : null },
+    { name: 'Transfüzyon (Evet)', get: p => p.transfusion === 1 ? true : p.transfusion === 0 ? false : null },
+    { name: 'Lenf nodu diseksiyonu (Evet)', get: p => p.lnd === 1 ? true : p.lnd === 0 ? false : null },
+    { name: 'Açığa geçiş (Evet)', get: p => p.conversion_to_open === true ? true : p.conversion_to_open === false ? false : null },
+    { name: 'Postop komplikasyon (Evet)', get: p => p.postop_complication === true ? true : p.postop_complication === false ? false : null },
+    {
+      name: 'Pozitif cerrahi sınır (PSM)',
+      get: p => {
+        const m = normalizeSurgicalMargin(p.surgical_margin);
+        return m === 'Pozitif' ? true : m === 'Negatif' ? false : null;
+      }
+    },
+    { name: 'Ekstraprostatik yayılım (EPE)', get: p => p.extraprostatic_extension === true ? true : p.extraprostatic_extension === false ? false : null },
+    { name: 'Seminal vezikül invazyonu (SVI)', get: p => p.seminal_vesicle_invasion === true ? true : p.seminal_vesicle_invasion === false ? false : null },
+    { name: '3. ay tam kontinans (0 ped — birincil)', get: p => calcCompleteContinence(p.pad_3m) },
+    { name: '3. ay sosyal kontinans (0–1 ped)', get: p => calcSocialContinence(p.pad_3m) },
+    { name: '6. ay tam kontinans (0 ped)', get: p => calcCompleteContinence(p.pad_6m) },
+    { name: '12. ay tam kontinans (0 ped)', get: p => calcCompleteContinence(p.pad_12m) },
+    { name: 'Biyokimyasal nüks (BCR)', get: p => p.bcr === true ? true : p.bcr === false ? false : null }
   ];
 
-  const rows = patients.map((p, idx) => [
-    idx + 1,
-    p.group_name === 'HOOD' ? 1 : 2,
-    p.group_name,
-    `"${p.patient_name || ''}"`,
-    p.protocol || '',
-    p.age ?? '',
-    p.bmi ?? '',
-    p.psa_preop ?? '',
-    p.prostate_volume ?? '',
-    p.ipss_preop ?? '',
-    p.iief_preop ?? '',
-    p.console_time ?? '',
-    p.blood_loss ?? '',
-    p.transfusion ?? 0,
-    p.lnd ?? 0,
-    (p.surgical_margin && (p.surgical_margin.includes('+') || p.surgical_margin.toLowerCase().includes('pozitif'))) ? 1 : 0,
-    p.ipss_1m ?? '',
-    p.iief_1m ?? '',
-    p.ipss_3m ?? '',
-    p.iief_3m ?? '',
-    p.ipss_6m ?? '',
-    p.iief_6m ?? '',
-    p.ipss_12m ?? '',
-    p.iief_12m ?? ''
-  ]);
-
-  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `SPSS_TEZ_VERISETI_${new Date().toISOString().split('T')[0]}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  return specs.map(spec => {
+    const h = summarizeBool(hood, spec.get);
+    const s = summarizeBool(std, spec.get);
+    return {
+      variableName: spec.name,
+      hoodCount: h.count,
+      hoodDenom: h.denom,
+      hoodPct: h.pct,
+      standartCount: s.count,
+      standartDenom: s.denom,
+      standartPct: s.pct
+    };
+  });
 }

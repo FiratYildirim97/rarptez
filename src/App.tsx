@@ -6,7 +6,7 @@ import RemindersPanel from "./RemindersPanel";
 import ThesisStats from "./ThesisStats";
 import UpcomingOperations from "./UpcomingOperations";
 import { Patient, getInitialPatient } from "./types";
-import { exportToExcel } from "./ExportUtils";
+import { exportToCSV, exportToExcel } from "./ExportUtils";
 import { supabase } from "./supabaseClient";
 import * as XLSX from "xlsx";
 import { 
@@ -89,7 +89,8 @@ export default function App() {
         .from('patients')
         .insert([{
           ...patient,
-          group_name: patient.group_name || 'HOOD'
+          group_name: patient.technique || patient.group_name || 'HOOD',
+          technique: patient.technique || patient.group_name || 'HOOD'
         }])
         .select();
 
@@ -121,7 +122,10 @@ export default function App() {
     const newP: Patient = {
       ...getInitialPatient(),
       ...patientData,
-      group_name: "HOOD" // Defaults in form, doctor can change to STANDART freely!
+      group_name: "HOOD",
+      technique: "HOOD",
+      data_period: "Prospektif",
+      included: true
     };
     setEditingPatient(newP);
     setView("form");
@@ -280,10 +284,26 @@ export default function App() {
             <span className="px-2 text-[11px] uppercase font-extrabold text-slate-400 tracking-wider block">Veri Yönetimi</span>
             <div className="space-y-1 mt-2">
               <button 
-                onClick={() => exportToExcel(patients)}
+                onClick={() => exportToExcel(patients, false)}
                 className="w-full flex items-center gap-3 px-4 py-2 text-xs text-emerald-400 hover:bg-emerald-950/50 rounded-xl transition-colors font-bold"
               >
-                <Download size={16} /> Excel (.xlsx) İndir
+                <Download size={16} /> Excel (.xlsx) — Kimliksiz
+              </button>
+              <button 
+                onClick={() => exportToCSV(patients, false)}
+                className="w-full flex items-center gap-3 px-4 py-2 text-xs text-cyan-400 hover:bg-cyan-950/50 rounded-xl transition-colors font-bold"
+              >
+                <Download size={16} /> CSV (UTF-8) — Kimliksiz
+              </button>
+              <button 
+                onClick={() => {
+                  if (confirm("DİKKAT: Bu dosya hasta adı, protokol ve telefon gibi kimlik bilgilerini içerir. Devam edilsin mi?")) {
+                    exportToExcel(patients, true);
+                  }
+                }}
+                className="w-full flex items-center gap-3 px-4 py-2 text-xs text-amber-400 hover:bg-amber-950/50 rounded-xl transition-colors font-bold"
+              >
+                <Download size={16} /> Excel — Kimlikli
               </button>
               <button 
                 onClick={() => fileInputRef.current?.click()}
@@ -327,12 +347,12 @@ export default function App() {
               <Menu size={20} />
             </button>
             <h2 className="text-base font-extrabold text-slate-900">
-              {view === "dashboard" ? "İstatistik & Karşılaştırmalı Analiz Paneli" :
-               view === "upcoming" ? "📅 Gelecek Operasyonlar Portalı (Firebase Senkronize)" :
+              {view === "dashboard" ? "İstatistik & Hasta Alım Paneli" :
+               view === "upcoming" ? "📅 Gelecek Operasyonlar Portalı" :
                view === "reminders" ? "🔔 Yaklaşan Kontrol Hatırlatıcı Paneli" :
-               view === "thesis" ? "📊 Tez İstatistiksel Analiz Modülü (SPSS / t-test)" :
+               view === "thesis" ? "📊 Tanımlayıcı İstatistikler & SPSS Dışa Aktarım" :
                view === "list" ? "Hasta Kayıt Veritabanı (Supabase)" :
-               "Yeni Hasta Kayıt Portalı (Varsayılan: HOOD)"}
+               "Hasta Kayıt Formu (Protokol v2)"}
             </h2>
           </div>
 
