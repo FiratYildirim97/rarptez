@@ -386,8 +386,7 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
               <div className="p-4 bg-slate-50 rounded-xl space-y-1.5 border border-slate-200">
                 <span className="font-black text-blue-900 block uppercase text-[11px]">Preoperatif</span>
                 <p><span className="text-slate-500">Op. Tarihi:</span> {getPatientOpDate(selectedPatient) || '-'}</p>
-                <p><span className="text-slate-500">Yaş / BMI:</span> {selectedPatient.age ?? '-'} / {selectedPatient.bmi ?? '-'}</p>
-                <p><span className="text-slate-500">ASA:</span> {selectedPatient.asa_score || '-'}</p>
+                <p><span className="text-slate-500">Yaş / VKİ:</span> {selectedPatient.age ?? '-'} / {selectedPatient.bmi ?? '-'}</p>
                 <p><span className="text-slate-500">PSA / Hacim:</span> {selectedPatient.psa_preop ?? '-'} ng/mL / {selectedPatient.prostate_volume ?? '-'} cc</p>
                 <p><span className="text-slate-500">PI-RADS / Biyopsi ISUP:</span> {selectedPatient.pirads ?? '-'} / {selectedPatient.biopsy_isup ?? '-'}</p>
                 <p><span className="text-slate-500">D&apos;Amico / cT:</span> {normalizeDamico(selectedPatient.damico) || '-'} / {selectedPatient.clinical_t_stage || '-'}</p>

@@ -49,7 +49,6 @@ const EXCLUSION_CODE: Record<string, number> = {
   'Diğer': 9
 };
 
-const ASA_CODE: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4 };
 const MRI_LOC_CODE: Record<string, number> = {
   Anterior: 1,
   Posterior: 2,
@@ -114,7 +113,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
   // Preoperatif
   { name: 'age', label: 'Yas', unit: 'yil', codes: 'Sayisal', value: p => n(p.age) },
   { name: 'bmi', label: 'Vucut kitle indeksi (VKI)', unit: 'kg/m2', codes: 'Sayisal', value: p => n(p.bmi) },
-  { name: 'asa', label: 'ASA skoru', unit: '-', codes: '1=I, 2=II, 3=III, 4=IV', value: p => codeMap(p.asa_score, ASA_CODE) },
   { name: 'com_dm', label: 'Diyabet (DM)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_dm) },
   { name: 'com_ht', label: 'Hipertansiyon (HT)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_ht) },
   { name: 'com_kah', label: 'Koroner arter hastaligi (KAH)', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.comorbidity_cad) },

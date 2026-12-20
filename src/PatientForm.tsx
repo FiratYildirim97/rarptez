@@ -3,7 +3,6 @@ import {
   Patient,
   getInitialPatient,
   EXCLUSION_REASONS,
-  ASA_OPTIONS,
   MRI_LESION_LOCATIONS,
   CLINICAL_T_STAGES,
   DAMICO_OPTIONS,
@@ -654,22 +653,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                   onChange={e => handleChange('bmi', parseFloatOrNull(e.target.value))}
                   className={inputCls}
                 />
-              </div>
-
-              <div>
-                <label className={labelCls}>ASA Skoru</label>
-                <select
-                  value={formData.asa_score || ''}
-                  onChange={e => handleChange('asa_score', e.target.value)}
-                  className={inputCls}
-                >
-                  <option value="">Seçiniz...</option>
-                  {ASA_OPTIONS.map(a => (
-                    <option key={a} value={a}>
-                      ASA {a}
-                    </option>
-                  ))}
-                </select>
               </div>
 
               <div>

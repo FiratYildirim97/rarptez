@@ -107,8 +107,7 @@ export default function PatientReport({ patient, onClose }: PatientReportProps) 
               1. Preoperatif Değerlendirme
             </h3>
             <div className="grid grid-cols-2 gap-y-1.5">
-              <div><span className="text-slate-500">Yaş / BMI:</span> {patient.age ?? '-'} / {patient.bmi ?? '-'}</div>
-              <div><span className="text-slate-500">ASA:</span> {patient.asa_score || '-'}</div>
+              <div><span className="text-slate-500">Yaş / VKİ:</span> {patient.age ?? '-'} / {patient.bmi ?? '-'}</div>
               <div><span className="text-slate-500">Preop PSA:</span> <strong>{patient.psa_preop ?? '-'} ng/mL</strong></div>
               <div><span className="text-slate-500">Prostat Hacmi:</span> {patient.prostate_volume ?? '-'} cc</div>
               <div><span className="text-slate-500">PI-RADS:</span> {patient.pirads ?? '-'}</div>
