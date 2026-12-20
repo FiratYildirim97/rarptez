@@ -38,32 +38,42 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
   const [periodFilter, setPeriodFilter] = useState<'ALL' | 'Retrospektif' | 'Prospektif'>('ALL');
   const [includedFilter, setIncludedFilter] = useState<'ALL' | 'INCLUDED' | 'EXCLUDED'>('ALL');
   const [missingOnly, setMissingOnly] = useState(false);
+  const [opDateSort, setOpDateSort] = useState<'desc' | 'asc'>('desc');
 
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [reportPatient, setReportPatient] = useState<Patient | null>(null);
 
-  const filteredPatients = patients.filter(p => {
-    const tech = getTechnique(p);
-    const matchesGroup = groupFilter === 'ALL' || tech === groupFilter;
-    const matchesPeriod = periodFilter === 'ALL' || (p.data_period || 'Retrospektif') === periodFilter;
-    const isIncluded = p.included !== false;
-    const matchesIncluded =
-      includedFilter === 'ALL' ||
-      (includedFilter === 'INCLUDED' && isIncluded) ||
-      (includedFilter === 'EXCLUDED' && !isIncluded);
-    const matchesMissing = !missingOnly || hasMissingPrimaryData(p);
+  const filteredPatients = patients
+    .filter(p => {
+      const tech = getTechnique(p);
+      const matchesGroup = groupFilter === 'ALL' || tech === groupFilter;
+      const matchesPeriod = periodFilter === 'ALL' || (p.data_period || 'Retrospektif') === periodFilter;
+      const isIncluded = p.included !== false;
+      const matchesIncluded =
+        includedFilter === 'ALL' ||
+        (includedFilter === 'INCLUDED' && isIncluded) ||
+        (includedFilter === 'EXCLUDED' && !isIncluded);
+      const matchesMissing = !missingOnly || hasMissingPrimaryData(p);
 
-    const term = searchTerm.toLowerCase();
-    const matchesSearch =
-      !term ||
-      (p.patient_name && p.patient_name.toLowerCase().includes(term)) ||
-      (p.study_id && p.study_id.toLowerCase().includes(term)) ||
-      (p.protocol && String(p.protocol).toLowerCase().includes(term)) ||
-      (p.surgeon && p.surgeon.toLowerCase().includes(term)) ||
-      (p.phone && String(p.phone).includes(term));
+      const term = searchTerm.toLowerCase();
+      const matchesSearch =
+        !term ||
+        (p.patient_name && p.patient_name.toLowerCase().includes(term)) ||
+        (p.study_id && p.study_id.toLowerCase().includes(term)) ||
+        (p.protocol && String(p.protocol).toLowerCase().includes(term)) ||
+        (p.surgeon && p.surgeon.toLowerCase().includes(term)) ||
+        (p.phone && String(p.phone).includes(term));
 
-    return matchesGroup && matchesPeriod && matchesIncluded && matchesMissing && matchesSearch;
-  });
+      return matchesGroup && matchesPeriod && matchesIncluded && matchesMissing && matchesSearch;
+    })
+    .sort((a, b) => {
+      const da = getPatientOpDate(a);
+      const db = getPatientOpDate(b);
+      if (!da && !db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return opDateSort === 'desc' ? db.localeCompare(da) : da.localeCompare(db);
+    });
 
   const hoodCount = patients.filter(p => getTechnique(p) === 'HOOD').length;
   const standartCount = patients.filter(p => getTechnique(p) === 'STANDART').length;
@@ -179,7 +189,13 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
                 <th className="px-4 py-4">Hasta Adı Soyadı</th>
                 <th className="px-4 py-4">Yaş</th>
                 <th className="px-4 py-4">Dönem / Durum</th>
-                <th className="px-4 py-4">Ameliyat Tarihi</th>
+                <th
+                  className="px-4 py-4 cursor-pointer select-none hover:bg-slate-800 transition-colors"
+                  onClick={() => setOpDateSort(prev => (prev === 'desc' ? 'asc' : 'desc'))}
+                  title="Ameliyat tarihine göre sırala"
+                >
+                  Ameliyat Tarihi {opDateSort === 'desc' ? '↓' : '↑'}
+                </th>
                 <th className="px-4 py-4">3. Ay Ped</th>
                 <th className="px-4 py-4">Telefon</th>
                 <th className="px-4 py-4">Veri Durumu</th>
