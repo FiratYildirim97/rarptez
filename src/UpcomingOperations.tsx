@@ -24,7 +24,26 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
     notes: ''
   });
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const SYNC_START_DATE = '2026-05-01';
+
+  const normalizeName = (val?: string | null) =>
+    String(val || '')
+      .replace(/İ/g, 'i')
+      .replace(/I/g, 'ı')
+      .replace(/Ğ/g, 'ğ')
+      .replace(/Ü/g, 'ü')
+      .replace(/Ş/g, 'ş')
+      .replace(/Ö/g, 'ö')
+      .replace(/Ç/g, 'ç')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const normalizeProtocol = (val?: string | null) =>
+    String(val || '')
+      .replace(/\s+/g, '')
+      .toLowerCase()
+      .trim();
 
   const loadSupabaseUpcomingCases = async () => {
     setIsSyncing(true);
@@ -78,39 +97,87 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
     setIsSyncing(true);
     setSyncStatusMsg(null);
     try {
-      // Load existing upcoming_operations to check for duplicates (and backfill missing age)
-      const { data: existing } = await supabase
+      // 1) Mevcut upcoming_operations (tekrar kontrolü ve boş yaşları doldurma için)
+      const { data: existingUpcoming } = await supabase
         .from('upcoming_operations')
         .select('id, protocol, patient_name, op_date, age');
 
-      const existingMap = new Map<string, { id: string; age: number | null }>();
-      (existing || []).forEach((e: any) => {
-        const k = `${(e.protocol || '').trim()}_${(e.patient_name || '').trim()}_${(e.op_date || '').trim()}`;
-        existingMap.set(k, { id: e.id, age: e.age ?? null });
+      const upcomingByKey = new Map<string, { id: string; age: number | null }>();
+      const upcomingByProt = new Map<string, { id: string; age: number | null }>();
+      const upcomingByNameDate = new Map<string, { id: string; age: number | null }>();
+      (existingUpcoming || []).forEach((e: any) => {
+        const entry = { id: e.id, age: e.age ?? null };
+        const prot = normalizeProtocol(e.protocol);
+        const name = normalizeName(e.patient_name);
+        const opDate = String(e.op_date || '').trim().slice(0, 10);
+        upcomingByKey.set(`${prot}_${name}_${opDate}`, entry);
+        if (prot) upcomingByProt.set(prot, entry);
+        if (name && opDate) upcomingByNameDate.set(`${name}_${opDate}`, entry);
       });
 
-      const { cases: secCases, rawError } = await fetchFromSecondarySupabase(todayStr);
+      // 2) Mevcut patients (ana listede olanları tekrar çekme)
+      const { data: existingPatients } = await supabase
+        .from('patients')
+        .select('protocol, patient_name, op_date, op_date_formatted');
+
+      const patientProtocols = new Set<string>();
+      const patientNameDates = new Set<string>();
+      const patientNamesNoDate = new Set<string>();
+      (existingPatients || []).forEach((p: any) => {
+        const prot = normalizeProtocol(p.protocol);
+        const name = normalizeName(p.patient_name);
+        const opDateRaw = p.op_date_formatted || p.op_date || '';
+        const opDate = /^\d{4}-\d{2}-\d{2}/.test(String(opDateRaw).trim())
+          ? String(opDateRaw).trim().slice(0, 10)
+          : '';
+        if (prot) patientProtocols.add(prot);
+        if (name && opDate) patientNameDates.add(`${name}_${opDate}`);
+        else if (name) patientNamesNoDate.add(name);
+      });
+
+      // 3) Mayıs 2026 ve sonrası robotik (MSK hariç) vakaları çek
+      const { cases: secCases, rawError } = await fetchFromSecondarySupabase(SYNC_START_DATE);
 
       if (secCases && secCases.length > 0) {
         let addedCount = 0;
         let updatedAgeCount = 0;
-        let skippedCount = 0;
+        let skippedInPatients = 0;
+        let skippedInUpcoming = 0;
 
         for (const secCase of secCases) {
-          const key = `${(secCase.protocol || '').trim()}_${(secCase.patient_name || '').trim()}_${(secCase.op_date || '').trim()}`;
-          const prev = existingMap.get(key);
-          if (prev) {
-            if (prev.age === null && secCase.age !== null && secCase.age !== undefined) {
+          const prot = normalizeProtocol(secCase.protocol);
+          const name = normalizeName(secCase.patient_name);
+          const opDate = String(secCase.op_date || '').trim().slice(0, 10);
+
+          // Ana hasta listesinde zaten var mı?
+          if (
+            (prot && patientProtocols.has(prot)) ||
+            (name && opDate && patientNameDates.has(`${name}_${opDate}`)) ||
+            (name && patientNamesNoDate.has(name))
+          ) {
+            skippedInPatients++;
+            continue;
+          }
+
+          // Gelecek operasyonlar listesinde zaten var mı?
+          const prevUpcoming =
+            upcomingByKey.get(`${prot}_${name}_${opDate}`) ||
+            (prot ? upcomingByProt.get(prot) : undefined) ||
+            (name && opDate ? upcomingByNameDate.get(`${name}_${opDate}`) : undefined);
+
+          if (prevUpcoming) {
+            if (prevUpcoming.age === null && secCase.age !== null && secCase.age !== undefined) {
               const { error: upErr } = await supabase
                 .from('upcoming_operations')
                 .update({ age: secCase.age })
-                .eq('id', prev.id);
+                .eq('id', prevUpcoming.id);
               if (!upErr) updatedAgeCount++;
             } else {
-              skippedCount++;
+              skippedInUpcoming++;
             }
             continue;
           }
+
           const { error } = await supabase.from('upcoming_operations').insert([{
             patient_name: secCase.patient_name,
             protocol: secCase.protocol,
@@ -122,18 +189,25 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
             source: 'SECONDARY_SUPABASE',
             status: 'SCHEDULED'
           }]);
-          if (!error) addedCount++;
+          if (!error) {
+            addedCount++;
+            const newEntry = { id: '', age: secCase.age ?? null };
+            upcomingByKey.set(`${prot}_${name}_${opDate}`, newEntry);
+            if (prot) upcomingByProt.set(prot, newEntry);
+            if (name && opDate) upcomingByNameDate.set(`${name}_${opDate}`, newEntry);
+          }
         }
 
-        const parts = [`✅ ${addedCount} yeni vaka eklendi`];
+        const parts = [`✅ ${addedCount} yeni vaka eklendi (Mayıs 2026+)`];
         if (updatedAgeCount > 0) parts.push(`${updatedAgeCount} mevcut kaydın yaşı güncellendi`);
-        if (skippedCount > 0) parts.push(`${skippedCount} zaten listede olan atlandı`);
+        if (skippedInPatients > 0) parts.push(`${skippedInPatients} hasta listenizde olduğu için atlandı`);
+        if (skippedInUpcoming > 0) parts.push(`${skippedInUpcoming} zaten bu listede olduğu için atlandı`);
         setSyncStatusMsg(`${parts.join(', ')}.`);
         loadSupabaseUpcomingCases();
       } else if (rawError) {
         setSyncStatusMsg(`⚠️ Bağlantı hatası: ${rawError}`);
       } else {
-        setSyncStatusMsg(`ℹ️ Bugün veya sonrasına ait yeni robotik vaka bulunamadı.`);
+        setSyncStatusMsg(`ℹ️ Mayıs 2026 ve sonrasına ait yeni robotik vaka bulunamadı.`);
       }
     } catch (err: any) {
       console.error("Sync error:", err);
