@@ -6,7 +6,6 @@ import {
   MRI_LESION_LOCATIONS,
   CLINICAL_T_STAGES,
   DAMICO_OPTIONS,
-  CLAVIEN_DINDO_OPTIONS,
   PT_STAGE_OPTIONS,
   SURGICAL_MARGIN_OPTIONS,
   PSM_LOCATION_OPTIONS,
@@ -942,30 +941,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                 onChange={e => handleChange('drain_duration_days', parseIntOrNull(e.target.value))}
                 className={inputCls}
               />
-            </div>
-
-            <div>
-              <label className={labelCls}>Postop Komplikasyon</label>
-              <BoolSelect
-                value={Boolean(formData.postop_complication)}
-                onChange={v => handleChange('postop_complication', Boolean(v))}
-                allowEmpty={false}
-              />
-            </div>
-
-            <div>
-              <label className={labelCls}>Clavien-Dindo</label>
-              <select
-                value={formData.clavien_dindo || 'Yok'}
-                onChange={e => handleChange('clavien_dindo', e.target.value)}
-                className={inputCls}
-              >
-                {CLAVIEN_DINDO_OPTIONS.map(c => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <div>

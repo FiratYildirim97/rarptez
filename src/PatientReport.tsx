@@ -124,7 +124,6 @@ export default function PatientReport({ patient, onClose }: PatientReportProps) 
             <div className="grid grid-cols-2 gap-y-1.5">
               <div><span className="text-slate-500">Konsol / Kan Kaybı:</span> {patient.console_time ?? '-'} dk / {patient.blood_loss ?? '-'} mL</div>
               <div><span className="text-slate-500">Yatış / Kateter:</span> {patient.hospital_stay_days ?? '-'} / {patient.catheter_duration_days ?? '-'} g</div>
-              <div><span className="text-slate-500">Clavien-Dindo:</span> {patient.clavien_dindo || '-'}</div>
               <div><span className="text-slate-500">pT Evresi:</span> <strong>{patient.pt_stage || '-'}</strong></div>
               <div><span className="text-slate-500">Patolojik ISUP:</span> <strong>{patient.pathology_isup ?? '-'}</strong></div>
               <div><span className="text-slate-500">Cerrahi Sınır:</span> <strong>{normalizeSurgicalMargin(patient.surgical_margin) || '-'}</strong></div>

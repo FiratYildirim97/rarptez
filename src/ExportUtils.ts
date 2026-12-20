@@ -64,16 +64,6 @@ const CT_CODE: Record<string, number> = {
   cT3b: 6
 };
 const DAMICO_CODE: Record<string, number> = { 'Düşük': 1, Orta: 2, 'Yüksek': 3 };
-const CD_CODE: Record<string, number> = {
-  Yok: 0,
-  I: 1,
-  II: 2,
-  IIIa: 3,
-  IIIb: 4,
-  IVa: 5,
-  IVb: 6,
-  V: 7
-};
 const PT_CODE: Record<string, number> = { pT2: 1, pT3a: 2, pT3b: 3, pT4: 4 };
 const PN_CODE: Record<string, number> = { pN0: 0, pN1: 1, pNx: 9 };
 const MODE_CODE: Record<string, number> = { Poliklinik: 1, Telefon: 2 };
@@ -132,8 +122,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
   { name: 'los_days', label: 'Yatis suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.hospital_stay_days) },
   { name: 'cath_days', label: 'Kateter suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.catheter_duration_days) },
   { name: 'drain_days', label: 'Dren suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.drain_duration_days) },
-  { name: 'postop_comp', label: 'Postop komplikasyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.postop_complication) },
-  { name: 'clavien', label: 'Clavien-Dindo derecesi', unit: '-', codes: '0=Yok, 1=I, 2=II, 3=IIIa, 4=IIIb, 5=IVa, 6=IVb, 7=V', value: p => codeMap(p.clavien_dindo, CD_CODE) },
   { name: 'anast_leak', label: 'Anastomoz kacagi', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.anastomotic_leak) },
   { name: 'anast_stric', label: 'Anastomoz darligi', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.anastomotic_stricture) },
 

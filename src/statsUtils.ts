@@ -134,7 +134,6 @@ export function computeDescriptiveCategorical(patients: Patient[]): DescriptiveC
     { name: 'Transfüzyon (Evet)', get: p => p.transfusion === 1 ? true : p.transfusion === 0 ? false : null },
     { name: 'Lenf nodu diseksiyonu (Evet)', get: p => p.lnd === 1 ? true : p.lnd === 0 ? false : null },
     { name: 'Açığa geçiş (Evet)', get: p => p.conversion_to_open === true ? true : p.conversion_to_open === false ? false : null },
-    { name: 'Postop komplikasyon (Evet)', get: p => p.postop_complication === true ? true : p.postop_complication === false ? false : null },
     {
       name: 'Pozitif cerrahi sınır (PSM)',
       get: p => {
