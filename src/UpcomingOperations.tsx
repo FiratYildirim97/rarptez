@@ -195,8 +195,6 @@ export default function UpcomingOperations({ onConvertToThesis }: UpcomingOperat
       op_date: op.op_date,
     };
 
-    await supabase.from('upcoming_operations').delete().eq('id', op.id);
-    setUpcomingOps(prev => prev.filter(o => o.id !== op.id));
     onConvertToThesis(patientData, op.id);
   };
 

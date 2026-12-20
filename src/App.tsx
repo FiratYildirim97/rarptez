@@ -30,6 +30,7 @@ export default function App() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [view, setView] = useState<"dashboard" | "list" | "form" | "reminders" | "thesis" | "upcoming">("dashboard");
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+  const [pendingUpcomingId, setPendingUpcomingId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -100,6 +101,17 @@ export default function App() {
         alert("Kayıt hatası: " + error.message);
         return;
       }
+
+      if (pendingUpcomingId) {
+        const { error: delError } = await supabase
+          .from('upcoming_operations')
+          .delete()
+          .eq('id', pendingUpcomingId);
+        if (delError) {
+          console.error("Upcoming operation delete error:", delError);
+        }
+        setPendingUpcomingId(null);
+      }
     }
 
     await fetchPatients();
@@ -120,7 +132,7 @@ export default function App() {
     }
   };
 
-  const handleConvertToThesis = (patientData: Partial<Patient>) => {
+  const handleConvertToThesis = (patientData: Partial<Patient>, upcomingId?: string) => {
     const newP: Patient = {
       ...getInitialPatient(),
       ...patientData,
@@ -129,6 +141,7 @@ export default function App() {
       data_period: "Prospektif",
       included: true
     };
+    setPendingUpcomingId(upcomingId || null);
     setEditingPatient(newP);
     setView("form");
   };
@@ -273,7 +286,7 @@ export default function App() {
               <Users size={18} /> Hasta Listesi ({patients.length})
             </button>
             <button
-              onClick={() => { setEditingPatient(null); setView("form"); if (window.innerWidth < 1024) setIsSidebarOpen(false); }}
+              onClick={() => { setPendingUpcomingId(null); setEditingPatient(null); setView("form"); if (window.innerWidth < 1024) setIsSidebarOpen(false); }}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold text-xs ${
                 view === "form" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/40" : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
@@ -368,7 +381,7 @@ export default function App() {
               <span className="hidden sm:inline">Canlı Yenile</span>
             </button>
             <button 
-              onClick={() => { setEditingPatient(null); setView("form"); }}
+              onClick={() => { setPendingUpcomingId(null); setEditingPatient(null); setView("form"); }}
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/30 transition-all font-bold"
             >
               + Yeni Hasta
@@ -433,11 +446,13 @@ export default function App() {
                 <PatientList 
                   patients={patients} 
                   onEdit={(p) => {
+                    setPendingUpcomingId(null);
                     setEditingPatient(p);
                     setView("form");
                   }} 
                   onDelete={handleDeletePatient}
                   onAddNew={() => {
+                    setPendingUpcomingId(null);
                     setEditingPatient(null);
                     setView("form");
                   }}
@@ -456,7 +471,12 @@ export default function App() {
                   initialData={editingPatient || getInitialPatient()} 
                   nextStudyId={getNextStudyIdPreview(patients)}
                   onSave={handleSavePatient}
-                  onCancel={() => setView("list")}
+                  onCancel={() => {
+                    const backToUpcoming = Boolean(pendingUpcomingId);
+                    setPendingUpcomingId(null);
+                    setEditingPatient(null);
+                    setView(backToUpcoming ? "upcoming" : "list");
+                  }}
                 />
               </motion.div>
             )}
