@@ -86,6 +86,63 @@ export function calcSocialContinence(pad?: number | null): boolean | null {
   return n >= 0 && n <= 1;
 }
 
+export interface DamicoCalcResult {
+  risk: DamicoRisk | null;
+  reasons: string[];
+  missing: string[];
+  partial: boolean;
+}
+
+/**
+ * Standart D'Amico risk sınıflaması (PSA, klinik T evresi, biyopsi ISUP):
+ * - Yüksek: PSA >20 VEYA ISUP 4–5 (Gleason ≥8) VEYA ≥cT2c
+ * - Orta:   PSA >10–20 VEYA ISUP 2–3 (Gleason 7) VEYA cT2b
+ * - Düşük:  PSA ≤10 VE ISUP 1 (Gleason ≤6) VE cT1c/cT2a
+ */
+export function calcDamicoRisk(
+  psaRaw?: number | string | null,
+  clinicalT?: string | null,
+  biopsyIsupRaw?: number | string | null
+): DamicoCalcResult {
+  const psa = toNumericScore(psaRaw);
+  const isup = toNumericScore(biopsyIsupRaw);
+  const ct = clinicalT ? String(clinicalT).trim() : '';
+
+  const missing: string[] = [];
+  if (psa === null) missing.push('Preop PSA');
+  if (!ct) missing.push('Klinik T evresi');
+  if (isup === null || isup < 1 || isup > 5) missing.push('Biyopsi ISUP');
+
+  const highReasons: string[] = [];
+  if (psa !== null && psa > 20) highReasons.push(`PSA >20 (${psa})`);
+  if (isup !== null && isup >= 4 && isup <= 5) highReasons.push(`ISUP ${isup} (Gleason ≥8)`);
+  if (ct === 'cT2c' || ct === 'cT3a' || ct === 'cT3b') highReasons.push(`Klinik evre ${ct}`);
+
+  if (highReasons.length > 0) {
+    return { risk: 'Yüksek', reasons: highReasons, missing, partial: missing.length > 0 };
+  }
+
+  const interReasons: string[] = [];
+  if (psa !== null && psa > 10 && psa <= 20) interReasons.push(`PSA 10–20 (${psa})`);
+  if (isup !== null && (isup === 2 || isup === 3)) interReasons.push(`ISUP ${isup} (Gleason 7)`);
+  if (ct === 'cT2b') interReasons.push(`Klinik evre ${ct}`);
+
+  if (interReasons.length > 0) {
+    return { risk: 'Orta', reasons: interReasons, missing, partial: missing.length > 0 };
+  }
+
+  if (missing.length === 0) {
+    return {
+      risk: 'Düşük',
+      reasons: [`PSA ≤10 (${psa})`, `ISUP 1 (Gleason ≤6)`, `Klinik evre ${ct}`],
+      missing: [],
+      partial: false
+    };
+  }
+
+  return { risk: null, reasons: [], missing, partial: true };
+}
+
 // ---------- Eski değerleri normalize etme ----------
 
 export function getTechnique(p: Patient): 'HOOD' | 'STANDART' {

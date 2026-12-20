@@ -15,6 +15,7 @@ import {
 } from './types';
 import {
   calcCompleteContinence,
+  calcDamicoRisk,
   calcSocialContinence,
   calcTimeToContinenceDays,
   getLegacyIncontinence,
@@ -40,7 +41,8 @@ import {
   CheckCircle2,
   ArrowRight,
   Lock,
-  Sparkles
+  Sparkles,
+  Calculator
 } from 'lucide-react';
 
 interface PatientFormProps {
@@ -143,6 +145,10 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
 
   const opDateStr = getPatientOpDate(formData);
   const computedTimeToDry = calcTimeToContinenceDays(opDateStr, formData.first_dry_date);
+  const damicoCalc = useMemo(
+    () => calcDamicoRisk(formData.psa_preop, formData.clinical_t_stage, formData.biopsy_isup),
+    [formData.psa_preop, formData.clinical_t_stage, formData.biopsy_isup]
+  );
 
   const validationIssues = useMemo(() => validatePatient(formData), [formData]);
   const issueMap = useMemo(() => {
@@ -733,6 +739,11 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                     </option>
                   ))}
                 </select>
+                {damicoCalc.risk && damicoCalc.risk !== formData.damico && (
+                  <p className="text-[10px] font-bold text-indigo-700 mt-1">
+                    Hesaplanan öneri: <strong>{damicoCalc.risk}</strong>
+                  </p>
+                )}
               </div>
 
               <div>
@@ -772,6 +783,60 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
                 />
                 {renderIssue('iief_preop')}
               </div>
+            </div>
+
+            {/* Mini D'Amico Hesaplayıcı */}
+            <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-xs font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                  <Calculator size={15} /> D&apos;Amico Risk Hesaplayıcı
+                </p>
+                <p className="text-xs font-bold text-slate-800">
+                  {damicoCalc.risk ? (
+                    <>
+                      Sonuç:{' '}
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-md font-black border ${
+                          damicoCalc.risk === 'Yüksek'
+                            ? 'bg-rose-100 text-rose-900 border-rose-300'
+                            : damicoCalc.risk === 'Orta'
+                              ? 'bg-amber-100 text-amber-900 border-amber-300'
+                              : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                        }`}
+                      >
+                        {damicoCalc.risk} Risk
+                      </span>{' '}
+                      <span className="text-[11px] font-semibold text-slate-600">
+                        ({damicoCalc.reasons.join(' · ')})
+                      </span>
+                      {damicoCalc.partial && damicoCalc.missing.length > 0 && (
+                        <span className="block text-[10px] font-semibold text-amber-800 mt-0.5">
+                          {damicoCalc.risk === 'Yüksek'
+                            ? `Not: ${damicoCalc.missing.join(', ')} eksik olsa da Yüksek risk kriteri mevcut.`
+                            : `Not: Eksik alanlar (${damicoCalc.missing.join(', ')}) girildiğinde risk grubu yükselebilir.`}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-slate-600 font-semibold">
+                      Hesaplamak için eksik alanları giriniz: <strong>{damicoCalc.missing.join(', ')}</strong>
+                    </span>
+                  )}
+                </p>
+                <p className="text-[10px] text-slate-500 font-semibold">
+                  Düşük: PSA ≤10, ISUP 1, cT1c–cT2a · Orta: PSA 10–20, ISUP 2–3, cT2b · Yüksek: PSA &gt;20, ISUP 4–5, ≥cT2c
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={!damicoCalc.risk || damicoCalc.risk === formData.damico}
+                onClick={() => damicoCalc.risk && handleChange('damico', damicoCalc.risk)}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs font-black shrink-0 transition-all"
+              >
+                {damicoCalc.risk && damicoCalc.risk === formData.damico
+                  ? 'Seçili Değer Güncel'
+                  : "D'Amico Alanına Uygula"}
+              </button>
             </div>
 
             {/* Komorbiditeler */}
