@@ -1,7 +1,6 @@
 import * as XLSX from 'xlsx';
 import { Patient } from './types';
 import {
-  calcCatheterDuration,
   calcCompleteContinence,
   calcSocialContinence,
   calcTimeToContinenceDays,
@@ -131,8 +130,7 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
 
   // Postoperatif
   { name: 'los_days', label: 'Yatis suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.hospital_stay_days) },
-  { name: 'cath_rem_date', label: 'Kateter cekim tarihi', unit: 'YYYY-MM-DD', codes: 'Tarih', value: p => s(p.catheter_removal_date) },
-  { name: 'cath_days', label: 'Kateter suresi', unit: 'gun', codes: 'Sayisal (otomatik)', value: p => calcCatheterDuration(getPatientOpDate(p), p.catheter_removal_date) ?? n(p.catheter_duration_days) },
+  { name: 'cath_days', label: 'Kateter suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.catheter_duration_days) },
   { name: 'drain_days', label: 'Dren suresi', unit: 'gun', codes: 'Sayisal', value: p => n(p.drain_duration_days) },
   { name: 'postop_comp', label: 'Postop komplikasyon', unit: '-', codes: '0=Hayir, 1=Evet', value: p => b(p.postop_complication) },
   { name: 'clavien', label: 'Clavien-Dindo derecesi', unit: '-', codes: '0=Yok, 1=I, 2=II, 3=IIIa, 4=IIIb, 5=IVa, 6=IVb, 7=V', value: p => codeMap(p.clavien_dindo, CD_CODE) },

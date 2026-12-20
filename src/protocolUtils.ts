@@ -243,7 +243,6 @@ export function validatePatient(p: Patient): ValidationIssue[] {
   const opDateStr = getPatientOpDate(p);
   if (opDateStr) {
     const dateChecks: { field: keyof Patient; label: string }[] = [
-      { field: 'catheter_removal_date', label: 'Kateter çekim tarihi' },
       { field: 'visit_date_cath', label: 'Kateter vizit tarihi' },
       { field: 'visit_date_3m', label: '3. ay vizit tarihi' },
       { field: 'visit_date_6m', label: '6. ay vizit tarihi' },
@@ -308,7 +307,6 @@ export function hasMissingPrimaryData(p: Patient): boolean {
 export function preparePatientForSave(formData: Patient): Patient {
   const tech = getTechnique(formData);
   const opDate = getPatientOpDate(formData) || formData.op_date_formatted || null;
-  const computedCathDays = calcCatheterDuration(opDate, formData.catheter_removal_date);
 
   return {
     ...formData,
@@ -319,7 +317,12 @@ export function preparePatientForSave(formData: Patient): Patient {
     bmi: formData.bmi !== null && formData.bmi !== undefined && !isNaN(Number(formData.bmi))
       ? Number(formData.bmi)
       : null,
-    catheter_duration_days: computedCathDays,
+    catheter_duration_days:
+      formData.catheter_duration_days !== null &&
+      formData.catheter_duration_days !== undefined &&
+      !isNaN(Number(formData.catheter_duration_days))
+        ? Number(formData.catheter_duration_days)
+        : null,
     pirads: formData.pirads !== null && formData.pirads !== '' && formData.pirads !== undefined
       ? String(formData.pirads)
       : null,

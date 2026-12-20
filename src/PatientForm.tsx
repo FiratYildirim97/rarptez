@@ -16,7 +16,6 @@ import {
   PSMLocation
 } from './types';
 import {
-  calcCatheterDuration,
   calcCompleteContinence,
   calcSocialContinence,
   calcTimeToContinenceDays,
@@ -145,7 +144,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
   };
 
   const opDateStr = getPatientOpDate(formData);
-  const computedCathDays = calcCatheterDuration(opDateStr, formData.catheter_removal_date);
   const computedTimeToDry = calcTimeToContinenceDays(opDateStr, formData.first_dry_date);
 
   const validationIssues = useMemo(() => validatePatient(formData), [formData]);
@@ -923,23 +921,15 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
             </div>
 
             <div>
-              <label className={labelCls}>Kateter Çekim Tarihi</label>
+              <label className={labelCls}>Kateter Süresi (gün)</label>
               <input
-                type="date"
-                value={formData.catheter_removal_date || ''}
-                onChange={e => handleChange('catheter_removal_date', e.target.value)}
+                type="number"
+                min={0}
+                step={1}
+                placeholder="Örn: 7"
+                value={formData.catheter_duration_days ?? ''}
+                onChange={e => handleChange('catheter_duration_days', parseIntOrNull(e.target.value))}
                 className={inputCls}
-              />
-              {renderIssue('catheter_removal_date')}
-            </div>
-
-            <div>
-              <label className={labelCls}>Kateter Süresi (gün, Otomatik)</label>
-              <input
-                type="text"
-                readOnly
-                value={computedCathDays !== null ? `${computedCathDays} gün` : '-'}
-                className={readonlyCls}
               />
             </div>
 
