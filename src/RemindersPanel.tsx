@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Patient,
+  ISUP_GRADE_OPTIONS,
   PT_STAGE_OPTIONS,
   SURGICAL_MARGIN_OPTIONS
 } from './types';
@@ -492,15 +493,19 @@ export default function RemindersPanel({ patients, onPatientUpdated }: Reminders
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Patolojik ISUP (1–5)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={5}
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">Patolojik ISUP Grade</label>
+                  <select
                     value={controlForm.pathology_isup}
                     onChange={e => setControlForm(f => ({ ...f, pathology_isup: e.target.value }))}
                     className="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl text-sm font-bold focus:border-blue-600 focus:outline-none"
-                  />
+                  >
+                    <option value="">Seçiniz...</option>
+                    {ISUP_GRADE_OPTIONS.map(opt => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700 mb-1">Cerrahi Sınır *</label>

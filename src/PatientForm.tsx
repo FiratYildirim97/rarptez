@@ -6,6 +6,7 @@ import {
   MRI_LESION_LOCATIONS,
   CLINICAL_T_STAGES,
   DAMICO_OPTIONS,
+  ISUP_GRADE_OPTIONS,
   PT_STAGE_OPTIONS,
   SURGICAL_MARGIN_OPTIONS,
   PSM_LOCATION_OPTIONS,
@@ -711,17 +712,19 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
               </div>
 
               <div>
-                <label className={labelCls}>Biyopsi ISUP (1–5)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={5}
-                  step={1}
-                  placeholder="1–5"
+                <label className={labelCls}>Biyopsi ISUP Grade</label>
+                <select
                   value={formData.biopsy_isup ?? ''}
                   onChange={e => handleChange('biopsy_isup', parseIntOrNull(e.target.value))}
                   className={inputCls}
-                />
+                >
+                  <option value="">Seçiniz...</option>
+                  {ISUP_GRADE_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
                 {renderIssue('biopsy_isup')}
               </div>
 
@@ -1062,17 +1065,19 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
               </div>
 
               <div>
-                <label className={labelCls}>Patolojik ISUP (1–5)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={5}
-                  step={1}
-                  placeholder="1–5"
+                <label className={labelCls}>Patolojik ISUP Grade</label>
+                <select
                   value={formData.pathology_isup ?? ''}
                   onChange={e => handleChange('pathology_isup', parseIntOrNull(e.target.value))}
                   className={inputCls}
-                />
+                >
+                  <option value="">Seçiniz...</option>
+                  {ISUP_GRADE_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
                 {renderIssue('pathology_isup')}
               </div>
 

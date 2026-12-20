@@ -73,6 +73,14 @@ export const CLINICAL_T_STAGES: ClinicalTStage[] = [
 
 export const DAMICO_OPTIONS: DamicoRisk[] = ["Düşük", "Orta", "Yüksek"];
 
+export const ISUP_GRADE_OPTIONS: { value: number; label: string }[] = [
+  { value: 1, label: "ISUP 1 (Gleason 3+3=6)" },
+  { value: 2, label: "ISUP 2 (Gleason 3+4=7)" },
+  { value: 3, label: "ISUP 3 (Gleason 4+3=7)" },
+  { value: 4, label: "ISUP 4 (Gleason 4+4=8, 3+5, 5+3)" },
+  { value: 5, label: "ISUP 5 (Gleason 9–10)" }
+];
+
 export const NERVE_SPARING_OPTIONS: NerveSparing[] = [
   "Bilateral",
   "Unilateral sağ",
