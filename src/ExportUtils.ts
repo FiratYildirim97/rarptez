@@ -3,7 +3,6 @@ import { Patient } from './types';
 import {
   calcCompleteContinence,
   calcSocialContinence,
-  calcTimeToContinenceDays,
   getPatientOpDate,
   getTechnique,
   normalizeAdjuvant,
@@ -173,10 +172,6 @@ const PROTOCOL_COLUMNS: CodebookEntry[] = [
   { name: 'iief_12m', label: '12. Ay IIEF-5', unit: 'puan', codes: '5–25', value: p => n(p.iief_12m) },
   { name: 'pde5_12m', label: '12. Ay PDE5 İnhibitörü', unit: '-', codes: '0=Hayır, 1=Evet', value: p => b(p.pde5_12m) },
   { name: 'psa_12m', label: '12. Ay PSA (ng/mL)', unit: 'ng/mL', codes: 'Sayısal', value: p => n(p.psa_12m) },
-
-  // Kontinansa ulaşma süresi
-  { name: 'first_dry_date', label: 'İlk Kuru Tarih (0 ped)', unit: 'YYYY-AA-GG', codes: 'Tarih', value: p => s(p.first_dry_date) },
-  { name: 'days_to_dry', label: 'Kontinansa Ulaşma Süresi (gün)', unit: 'gün', codes: 'Sayısal (otomatik)', value: p => calcTimeToContinenceDays(getPatientOpDate(p), p.first_dry_date) ?? '' },
 
   // Onkolojik takip
   { name: 'adj_tx', label: 'Adjuvan / Kurtarma Tedavisi', unit: '-', codes: '0=Yok, 1=RT, 2=ADT, 3=RT+ADT', value: p => codeMap(normalizeAdjuvant(p.adjuvant_treatment), ADJ_CODE) },

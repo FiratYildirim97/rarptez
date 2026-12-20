@@ -301,7 +301,6 @@ export function validatePatient(p: Patient): ValidationIssue[] {
       { field: 'visit_date_3m', label: '3. ay vizit tarihi' },
       { field: 'visit_date_6m', label: '6. ay vizit tarihi' },
       { field: 'visit_date_12m', label: '12. ay vizit tarihi' },
-      { field: 'first_dry_date', label: 'İlk kuru tarih' },
       { field: 'bcr_date', label: 'BCR tarihi' },
       { field: 'last_followup_date', label: 'Son takip tarihi' },
     ];

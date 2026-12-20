@@ -18,7 +18,6 @@ import {
   calcCompleteContinence,
   calcDamicoRisk,
   calcSocialContinence,
-  calcTimeToContinenceDays,
   getLegacyIncontinence,
   getPatientOpDate,
   normalizeAdjuvant,
@@ -145,7 +144,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
   };
 
   const opDateStr = getPatientOpDate(formData);
-  const computedTimeToDry = calcTimeToContinenceDays(opDateStr, formData.first_dry_date);
   const damicoCalc = useMemo(
     () => calcDamicoRisk(formData.psa_preop, formData.clinical_t_stage, formData.biopsy_isup),
     [formData.psa_preop, formData.clinical_t_stage, formData.biopsy_isup]
@@ -1222,29 +1220,6 @@ export default function PatientForm({ initialData, onSave, onCancel }: PatientFo
               >
                 Patoloji (1. ay) Sekmesine Git <ArrowRight size={14} />
               </button>
-            </div>
-
-            {/* İlk kuru tarih */}
-            <div className="p-5 bg-emerald-50 border-2 border-emerald-200 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-              <div>
-                <label className={labelCls}>İlk Kuru Tarih (ilk_kuru_tarih — 0 ped&apos;e geçilen tarih)</label>
-                <input
-                  type="date"
-                  value={formData.first_dry_date || ''}
-                  onChange={e => handleChange('first_dry_date', e.target.value)}
-                  className={inputCls}
-                />
-                {renderIssue('first_dry_date')}
-              </div>
-              <div>
-                <label className={labelCls}>Kontinansa Ulaşma Süresi (Otomatik)</label>
-                <input
-                  type="text"
-                  readOnly
-                  value={computedTimeToDry !== null ? `${computedTimeToDry} gün` : '-'}
-                  className={readonlyCls}
-                />
-              </div>
             </div>
 
             {renderVisitBlock('3m', '3. Ay Viziti (Birincil Sonlanım)')}
