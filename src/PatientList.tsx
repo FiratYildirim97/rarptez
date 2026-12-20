@@ -177,6 +177,7 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
               <tr className="bg-slate-900 text-white uppercase text-[11px] tracking-wider font-black">
                 <th className="px-4 py-4">Study ID / Teknik</th>
                 <th className="px-4 py-4">Hasta Adı Soyadı</th>
+                <th className="px-4 py-4">Yaş</th>
                 <th className="px-4 py-4">Dönem / Durum</th>
                 <th className="px-4 py-4">Ameliyat Tarihi</th>
                 <th className="px-4 py-4">3. Ay Ped</th>
@@ -188,7 +189,7 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
             <tbody className="divide-y divide-slate-200 font-bold text-slate-900">
               {filteredPatients.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center text-slate-500 font-bold">
+                  <td colSpan={9} className="px-6 py-12 text-center text-slate-500 font-bold">
                     Filtrelere uygun hasta bulunamadı.
                   </td>
                 </tr>
@@ -226,6 +227,10 @@ export default function PatientList({ patients, onEdit, onDelete, onAddNew }: Pa
                         <span className="text-[10px] text-slate-500 font-mono">
                           Protokol: {p.protocol || '-'} · Cerrah: {p.surgeon || 'FK'}
                         </span>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-slate-800 whitespace-nowrap">
+                        {p.age ? `${p.age} yaş` : '-'}
                       </td>
 
                       <td className="px-4 py-3.5">
